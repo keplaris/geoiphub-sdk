@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/token/verdict-claims.schema.json",
+  "title": "Verdict token claims (typ gh-verdict+jwt)",
+  "description": "Returned by check(). The customer backend verifies it offline with the public JWKS. Lifetime 120 s.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["iss", "aud", "sub", "iat", "exp", "jti", "pv", "env", "plt", "act", "a", "da", "m", "v", "sr", "ag", "att"],
+  "properties": {
+    "iss": { "$ref": "claims-common.schema.json#/$defs/iss" },
+    "aud": { "$ref": "../common.schema.json#/$defs/appKey" },
+    "sub": { "$ref": "../common.schema.json#/$defs/sid" },
+    "iat": { "$ref": "../common.schema.json#/$defs/epochS" },
+    "exp": { "$ref": "../common.schema.json#/$defs/epochS" },
+    "jti": { "$ref": "claims-common.schema.json#/$defs/jti" },
+    "pv": { "description": "Protocol version of the claim set, \"1.<minor>\".", "type": "string", "pattern": "^1\\.[0-9]{1,3}$" },
+    "env": { "$ref": "claims-common.schema.json#/$defs/env" },
+    "plt": { "$ref": "claims-common.schema.json#/$defs/plt" },
+    "app": { "description": "Package name or bundle id from hello.", "type": "string", "maxLength": 255 },
+    "vid": { "$ref": "claims-common.schema.json#/$defs/vid" },
+    "act": { "$ref": "../common.schema.json#/$defs/action" },
+    "nonce": { "$ref": "../common.schema.json#/$defs/customerNonce" },
+    "uh": { "description": "Account hash sent by the SDK for this session, if any.", "$ref": "../common.schema.json#/$defs/accountHash" },
+    "a": { "$ref": "../common.schema.json#/$defs/decision" },
+    "da": { "$ref": "../common.schema.json#/$defs/decision" },
+    "m": { "$ref": "../common.schema.json#/$defs/enforcement" },
+    "v": { "$ref": "../common.schema.json#/$defs/verdict" },
+    "s": { "$ref": "../common.schema.json#/$defs/score" },
+    "sr": { "$ref": "../common.schema.json#/$defs/scamRisk" },
+    "ag": { "$ref": "../common.schema.json#/$defs/agent" },
+    "att": { "$ref": "claims-common.schema.json#/$defs/att" },
+    "r": { "type": "array", "maxItems": 5, "uniqueItems": true, "items": { "$ref": "../common.schema.json#/$defs/reasonCode" } },
+    "cnf": { "$ref": "claims-common.schema.json#/$defs/cnf" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "m": { "const": "monitor" } } },
+      "then": { "properties": { "a": { "const": "allow" } } }
+    }
+  ]
+}

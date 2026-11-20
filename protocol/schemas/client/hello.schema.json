@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/hello.schema.json",
+  "title": "hello (app)",
+  "description": "First message of a session, client to edge. Same message as the web script with the app object instead of origin, path and ref. Resuming a session over HTTP repeats it with sid.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "v", "pv", "sk", "ct", "mode", "app"],
+  "properties": {
+    "t": { "const": "hello" },
+    "v": { "description": "Transport version. Always 1 in protocol 1.x.", "const": 1 },
+    "pv": { "description": "Protocol minor version of the sender (1.<pv>). 0 at 0.9.0.", "type": "integer", "minimum": 0, "maximum": 999 },
+    "sk": { "$ref": "../common.schema.json#/$defs/appKey" },
+    "sid": { "description": "Present only when resuming a session that already got a welcome.", "$ref": "../common.schema.json#/$defs/sid" },
+    "ct": { "$ref": "../common.schema.json#/$defs/epochMs" },
+    "tzo": { "description": "Minutes east of UTC, as the device reports it.", "type": "integer", "minimum": -1440, "maximum": 1440 },
+    "mode": { "$ref": "../common.schema.json#/$defs/collectionMode" },
+    "child": { "description": "Child-directed app: no ids, no hardware model, network facts only.", "type": "boolean" },
+    "cfgv": { "description": "Version of the cached server config, 0 when none.", "type": "integer", "minimum": 0 },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "id", "ver", "sdk"],
+      "properties": {
+        "platform": { "$ref": "../common.schema.json#/$defs/platform" },
+        "id": { "description": "Android package name or iOS bundle id.", "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$" },
+        "ver": { "description": "Host app version name.", "type": "string", "minLength": 1, "maxLength": 32 },
+        "build": { "description": "Host app build number.", "type": "string", "minLength": 1, "maxLength": 32 },
+        "sdk": { "$ref": "../common.schema.json#/$defs/semver" },
+        "wrap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["n", "v"],
+          "properties": {
+            "n": { "$ref": "../common.schema.json#/$defs/wrapper" },
+            "v": { "$ref": "../common.schema.json#/$defs/semver" }
+          }
+        },
+        "cert": { "description": "Android only: SHA-256 of the signing certificate (first signer, or current signer with rotation).", "$ref": "../common.schema.json#/$defs/sha256Hex" },
+        "installer": { "description": "Android: installing package name, or one of the fixed values. iOS: app_store, testflight, development, enterprise, unknown.", "type": "string", "pattern": "^([a-z][a-z0-9_]*(\\.[a-z0-9_]+)+|app_store|testflight|development|enterprise|adb|unknown)$", "maxLength": 128 },
+        "team": { "description": "iOS only: Apple Team ID when the SDK can read it.", "type": "string", "pattern": "^[A-Z0-9]{10}$" },
+        "dbg": { "description": "Host build is debuggable.", "type": "boolean" },
+        "integrity": { "description": "Version of the closed integrity module, absent when it is not linked.", "$ref": "../common.schema.json#/$defs/semver" }
+      }
+    }
+  }
+}

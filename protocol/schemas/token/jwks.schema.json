@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/token/jwks.schema.json",
+  "title": "JWKS",
+  "description": "Body of https://s.geoiphub.com/.well-known/jwks.json. One to four Ed25519 public keys. A key is published at least 7 days before it signs and kept at least 7 days after it stops signing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["keys"],
+  "properties": {
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kty", "crv", "x", "kid", "use", "alg"],
+        "properties": {
+          "kty": { "const": "OKP" },
+          "crv": { "const": "Ed25519" },
+          "x": { "$ref": "../common.schema.json#/$defs/b64url32" },
+          "kid": { "type": "string", "pattern": "^[A-Za-z0-9_-]{8,64}$" },
+          "use": { "const": "sig" },
+          "alg": { "const": "EdDSA" }
+        }
+      }
+    }
+  }
+}

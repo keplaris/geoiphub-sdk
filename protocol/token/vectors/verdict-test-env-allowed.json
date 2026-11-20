@@ -1,0 +1,17 @@
+{
+  "name": "verdict-test-env-allowed",
+  "description": "Test key token accepted when the backend allows test tokens.",
+  "token": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMS1hIiwidHlwIjoiZ2gtdmVyZGljdCtqd3QifQ.eyJpc3MiOiJodHRwczovL3MuZ2VvaXBodWIuY29tIiwiYXVkIjoiYWtfdGVzdF9RMmhoYm1kbFRXVkpibFJsYzNSek1ESXgiLCJzdWIiOiI2ZjFjMmE0ZS05YjNkLTRjNWUtOGE3Zi0wMTIzNDU2Nzg5YWIiLCJpYXQiOjE3OTUwMDAwMDAsImV4cCI6MTc5NTAwMDEyMCwianRpIjoidkoza3E5VHpSMW1YbzJMcCIsInB2IjoiMS4wIiwiZW52IjoidGVzdCIsInBsdCI6ImFuZHJvaWQiLCJhcHAiOiJjb20uZXhhbXBsZS5zaG9wIiwidmlkIjoiWm05dlltRnlZbUY2Y1hWNE1USXpOQSIsImFjdCI6ImxvZ2luIiwibm9uY2UiOiJzcnYtcmVxLTdmM2E5YyIsImEiOiJhbGxvdyIsImRhIjoiYWxsb3ciLCJtIjoiZW5mb3JjZSIsInYiOiJhbGxvdyIsInMiOjEyLCJzciI6Im5vbmUiLCJhZyI6Im5vbmUiLCJhdHQiOiJwYXNzIn0.9FZSjFzYkz70Tz9Aolerb9b7fJZrKCh2_2mUbRyw4KwlpUIuYbg9_i1Y49QRtq_cYwm5wraqJWWU_5maFj0OAg",
+  "verify": {
+    "appKeys": [
+      "ak_test_Q2hhbmdlTWVJblRlc3RzMDIx"
+    ],
+    "now": 1795000060,
+    "typ": "gh-verdict+jwt",
+    "nonce": "srv-req-7f3a9c",
+    "action": "login",
+    "allowTest": true
+  },
+  "expect": "valid",
+  "jwks": "../test-jwks.json"
+}

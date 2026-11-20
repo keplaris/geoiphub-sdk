@@ -1,0 +1,164 @@
+{
+  "api/error": {
+    "schema": "api/error.schema.json",
+    "also": []
+  },
+  "api/feedback-request": {
+    "schema": "api/feedback-request.schema.json",
+    "also": []
+  },
+  "api/feedback-response": {
+    "schema": "api/feedback-response.schema.json",
+    "also": []
+  },
+  "api/webhook-event": {
+    "schema": "api/webhook-event.schema.json",
+    "also": []
+  },
+  "client/account": {
+    "schema": "client/account.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/batch": {
+    "schema": "client/batch.schema.json",
+    "also": []
+  },
+  "client/check": {
+    "schema": "client/check.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/ev": {
+    "schema": "client/ev.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/fp": {
+    "schema": "client/fp.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/hello": {
+    "schema": "client/hello.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/inline": {
+    "schema": "client/inline.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/link": {
+    "schema": "client/link.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/message": {
+    "schema": "client/message.schema.json",
+    "also": []
+  },
+  "client/pong": {
+    "schema": "client/pong.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "client/udp": {
+    "schema": "client/udp.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
+  "server/batch": {
+    "schema": "server/batch.schema.json",
+    "also": []
+  },
+  "server/cfg": {
+    "schema": "server/cfg.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/decision": {
+    "schema": "server/decision.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/err": {
+    "schema": "server/err.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/inline": {
+    "schema": "server/inline.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/link": {
+    "schema": "server/link.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/message": {
+    "schema": "server/message.schema.json",
+    "also": []
+  },
+  "server/ping": {
+    "schema": "server/ping.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/verdict": {
+    "schema": "server/verdict.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "server/welcome": {
+    "schema": "server/welcome.schema.json",
+    "also": [
+      "server/message.schema.json"
+    ]
+  },
+  "token/header": {
+    "schema": "token/header.schema.json",
+    "also": []
+  },
+  "token/inline-claims": {
+    "schema": "token/inline-claims.schema.json",
+    "also": []
+  },
+  "token/jwks": {
+    "schema": "token/jwks.schema.json",
+    "also": []
+  },
+  "token/link-claims": {
+    "schema": "token/link-claims.schema.json",
+    "also": []
+  },
+  "token/proof-claims": {
+    "schema": "token/proof.schema.json#/$defs/claims",
+    "also": []
+  },
+  "token/proof-header": {
+    "schema": "token/proof.schema.json#/$defs/header",
+    "also": []
+  },
+  "token/verdict-claims": {
+    "schema": "token/verdict-claims.schema.json",
+    "also": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "sid": "6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab",
+  "msgs": [
+    {
+      "t": "ev",
+      "k": "bg",
+      "at": 1795000060123
+    },
+    {
+      "t": "check",
+      "id": "c9",
+      "action": "login",
+      "nonce": "srv-req-7f3a9c"
+    }
+  ]
+}

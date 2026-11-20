@@ -1,0 +1,13 @@
+{
+  "t": "check",
+  "id": "c3",
+  "action": "signup",
+  "att": {
+    "aa": {
+      "kid": "bXlrZXlpZGJhc2U2NA==",
+      "att": "o2NmbXRvYXBwbGUtYXBwYXR0ZXN0",
+      "env": "production"
+    },
+    "dc": "ZGV2aWNlY2hlY2t0b2tlbg=="
+  }
+}

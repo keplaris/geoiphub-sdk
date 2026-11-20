@@ -1,0 +1,46 @@
+{
+  "t": "fp",
+  "d": {
+    "app": {
+      "seq": 1,
+      "mods": {
+        "scam": false,
+        "input": false,
+        "touch": false,
+        "motion": false,
+        "net_probe": true,
+        "attest": false,
+        "a11y": false,
+        "ra_q": false,
+        "loc": false,
+        "integrity": false
+      },
+      "hw": {
+        "os": "android",
+        "os_ver": "14",
+        "api": 34
+      },
+      "locale": {
+        "tz": "Europe/London",
+        "tzo": 0,
+        "langs": [
+          "en-GB"
+        ]
+      },
+      "net": {
+        "transport": [
+          "wifi"
+        ],
+        "vpn": {
+          "on": false,
+          "src": "api"
+        },
+        "proxy": {
+          "set": false
+        }
+      },
+      "integrity_local": null,
+      "trunc": false
+    }
+  }
+}

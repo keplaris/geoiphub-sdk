@@ -1,0 +1,155 @@
+{
+  "t": "fp",
+  "d": {
+    "app": {
+      "seq": 1,
+      "mods": {
+        "scam": true,
+        "input": true,
+        "touch": false,
+        "motion": true,
+        "net_probe": true,
+        "attest": true,
+        "a11y": false,
+        "ra_q": false,
+        "loc": false,
+        "integrity": true
+      },
+      "hw": {
+        "model": "Pixel 9",
+        "mfr": "Google",
+        "brand": "google",
+        "os": "android",
+        "os_ver": "16",
+        "api": 36,
+        "patch": "2026-10",
+        "abi": [
+          "arm64-v8a"
+        ],
+        "cores": 8,
+        "screen": {
+          "w": 1080,
+          "h": 2424,
+          "dpi": 420
+        },
+        "sensors": {
+          "acc": 1,
+          "gyr": 1,
+          "mag": 1,
+          "bar": 1
+        }
+      },
+      "ids": {
+        "iid": "0b9e7f2c-3d4a-4b5c-9e8f-1a2b3c4d5e6f",
+        "iid_new": false,
+        "iid_age_d": 41,
+        "aid_h": "kP3v9QzX2mL8tR4wY7bN1cF6hJ0sD5aE9gU2iO3pK1M"
+      },
+      "locale": {
+        "tz": "Europe/Berlin",
+        "tzo": 60,
+        "langs": [
+          "de-DE",
+          "en-US"
+        ],
+        "region": "de",
+        "h24": true
+      },
+      "clock": {
+        "ct": 1795000000163,
+        "auto": true
+      },
+      "net": {
+        "transport": [
+          "cellular"
+        ],
+        "vpn": {
+          "on": false,
+          "src": "api"
+        },
+        "validated": true,
+        "metered": true,
+        "private_dns": "opportunistic",
+        "proxy": {
+          "set": false
+        }
+      },
+      "sim": {
+        "state": "ready",
+        "iso": "de",
+        "mccmnc": "26201",
+        "slots": 1
+      },
+      "net_op": {
+        "iso": "de",
+        "mccmnc": "26201",
+        "roaming": false
+      },
+      "sim_changed": false,
+      "dev": {
+        "devopts": "unknown",
+        "adb": "unknown",
+        "adb_wifi": "unknown"
+      },
+      "integrity_local": {
+        "v": "0.9.0",
+        "set": "a1",
+        "ms": 18,
+        "emu": {
+          "n": 0
+        },
+        "root": {
+          "n": 0
+        },
+        "hook": {
+          "n": 0
+        },
+        "clone": {
+          "n": 0
+        },
+        "debugger": false,
+        "instr": false
+      },
+      "env": {
+        "profile": "main"
+      },
+      "scam": {
+        "call": false,
+        "rec": false,
+        "mirror": false,
+        "ext_display": 0,
+        "shots": 0,
+        "a11y": {
+          "n": 1,
+          "non_tool": true,
+          "names": [
+            "com.remote.helper/.Svc"
+          ]
+        }
+      },
+      "input": {
+        "total": 37,
+        "gen": 0,
+        "inj": 0,
+        "virt_dev": 0,
+        "tool_unknown": 0,
+        "const_press": 0,
+        "obscured": 0,
+        "obscured_partial": 0
+      },
+      "attest_local": {
+        "aapm": false,
+        "lock_set": true
+      },
+      "net_probe": {
+        "pin": "ok",
+        "dns": {
+          "ok": true,
+          "ms": 41
+        },
+        "v4": true,
+        "v6": true
+      }
+    }
+  }
+}

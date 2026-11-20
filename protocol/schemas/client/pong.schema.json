@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/pong.schema.json",
+  "title": "pong",
+  "description": "Reply to a server ping, sent at once. Unchanged from the web protocol.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "n"],
+  "properties": {
+    "t": { "const": "pong" },
+    "n": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "ct": { "$ref": "../common.schema.json#/$defs/epochMs" }
+  }
+}

@@ -1,0 +1,39 @@
+name: android
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "protocol/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "protocol/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Unit tests, lint, size, contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: hashFiles('android/gradlew') != ''
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        if: hashFiles('android/gradlew') != ''
+      - working-directory: android
+        if: hashFiles('android/gradlew') != ''
+        run: ./gradlew --no-daemon test lint assembleRelease
+  emulator:
+    name: Instrumented tests (API ${{ matrix.api }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        api: [23, 30, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "placeholder until W7 lands the emulator runner step"
+        if: hashFiles('android/gradlew') != ''

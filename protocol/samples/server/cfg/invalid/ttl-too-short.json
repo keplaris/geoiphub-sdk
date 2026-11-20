@@ -1,0 +1,39 @@
+{
+  "t": "cfg",
+  "ver": 7,
+  "ttl_s": 5,
+  "enf": "monitor",
+  "off": [
+    "ra_q"
+  ],
+  "probes": {
+    "set": "a1",
+    "p": {
+      "maps_scan": true,
+      "max_ms": 40
+    }
+  },
+  "stun": [
+    {
+      "h": "stun.geoiphub.com",
+      "p": 3478,
+      "own": true
+    }
+  ],
+  "dns": {
+    "zone": "d.geoiphub.com"
+  },
+  "dual": {
+    "v4": "v4.d.geoiphub.com",
+    "v6": "v6.d.geoiphub.com"
+  },
+  "pins": [
+    "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
+  ],
+  "limits": {
+    "checks": 20,
+    "ev": 50,
+    "check_timeout_ms": 2500,
+    "bg_session_s": 1800
+  }
+}

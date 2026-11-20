@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/message.schema.json",
+  "title": "Client message",
+  "description": "Any message the app SDK sends to the edge, over the WebSocket or inside an HTTP batch. Every message is at most 64 KiB of UTF-8 JSON.",
+  "x-maxBytes": 65536,
+  "oneOf": [
+    { "$ref": "hello.schema.json" },
+    { "$ref": "pong.schema.json" },
+    { "$ref": "fp.schema.json" },
+    { "$ref": "udp.schema.json" },
+    { "$ref": "ev.schema.json" },
+    { "$ref": "account.schema.json" },
+    { "$ref": "check.schema.json" },
+    { "$ref": "link.schema.json" },
+    { "$ref": "inline.schema.json" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "iss": "https://s.geoiphub.com",
+  "aud": "ak_Q2hhbmdlTWVJblRlc3RzMDEx",
+  "sub": "6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab",
+  "iat": 1795000000,
+  "exp": 1795000120,
+  "jti": "vJ3kq9TzR1mXo2Lp",
+  "pv": "1.0",
+  "env": "live",
+  "plt": "android",
+  "app": "com.example.shop",
+  "vid": "Zm9vYmFyYmF6cXV4MTIzNA",
+  "nonce": "srv-req-7f3a9c",
+  "a": "allow",
+  "da": "allow",
+  "m": "enforce",
+  "v": "allow",
+  "s": 12,
+  "sr": "none",
+  "ag": "none",
+  "att": "pass"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/token/link-claims.schema.json",
+  "title": "Link token claims (typ gh-link+jwt)",
+  "description": "Joins an app session and a web visit of the same customer. Consumed once by core when the web script sends it. Lifetime 60 s. Customers never need to verify it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["iss", "aud", "sub", "iat", "exp", "jti", "pv", "env", "plt"],
+  "properties": {
+    "iss": { "$ref": "claims-common.schema.json#/$defs/iss" },
+    "aud": { "$ref": "../common.schema.json#/$defs/appKey" },
+    "sub": { "$ref": "../common.schema.json#/$defs/sid" },
+    "iat": { "$ref": "../common.schema.json#/$defs/epochS" },
+    "exp": { "$ref": "../common.schema.json#/$defs/epochS" },
+    "jti": { "$ref": "claims-common.schema.json#/$defs/jti" },
+    "pv": { "type": "string", "pattern": "^1\\.[0-9]{1,3}$" },
+    "env": { "$ref": "claims-common.schema.json#/$defs/env" },
+    "plt": { "$ref": "claims-common.schema.json#/$defs/plt" },
+    "vid": { "$ref": "claims-common.schema.json#/$defs/vid" }
+  }
+}

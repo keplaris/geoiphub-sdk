@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/cfg.schema.json",
+  "title": "cfg",
+  "description": "Remote configuration. Data only, never code. Sent after welcome when hello.cfgv differs from the current version, and at any time during a session. Config can only narrow what the host enabled: it can switch modules off, never on. The SDK caches it for ttl_s and applies it from the next start.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "ver", "ttl_s", "enf"],
+  "properties": {
+    "t": { "const": "cfg" },
+    "ver": { "type": "integer", "minimum": 1 },
+    "ttl_s": { "type": "integer", "minimum": 60, "maximum": 2592000 },
+    "enf": { "$ref": "../common.schema.json#/$defs/enforcement" },
+    "kill": { "description": "Stop all collection and network use; every decision and check is allow with error disabled, until a later cfg (fetched at the next start after ttl_s) clears it.", "type": "boolean" },
+    "off": {
+      "description": "Modules to switch off. Names match fp.d.app.mods.",
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": { "enum": ["scam", "input", "touch", "motion", "net_probe", "attest", "a11y", "ra_q", "loc", "integrity", "ev", "udp", "inline", "link"] }
+    },
+    "probes": {
+      "description": "Integrity probe set to run. p holds plain parameters for that set.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["set"],
+      "properties": {
+        "set": { "type": "string", "pattern": "^[a-z0-9]{1,16}$" },
+        "p": {
+          "type": "object",
+          "maxProperties": 32,
+          "propertyNames": { "pattern": "^[a-z0-9_]{1,24}$" },
+          "additionalProperties": { "type": ["string", "number", "boolean"], "maxLength": 256 }
+        }
+      }
+    },
+    "stun": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["h", "p", "own"],
+        "properties": {
+          "h": { "$ref": "../common.schema.json#/$defs/host" },
+          "p": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "own": { "type": "boolean" }
+        }
+      }
+    },
+    "dns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zone"],
+      "properties": {
+        "zone": { "$ref": "../common.schema.json#/$defs/host" }
+      }
+    },
+    "dual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v4", "v6"],
+      "properties": {
+        "v4": { "$ref": "../common.schema.json#/$defs/host" },
+        "v6": { "$ref": "../common.schema.json#/$defs/host" }
+      }
+    },
+    "pins": {
+      "description": "Extra SPKI SHA-256 pins (base64) for the edge TLS check. Used only when this cfg arrived over a connection that passed the built-in pins.",
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$" }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checks": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "ev": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "check_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 10000 },
+        "bg_session_s": { "description": "Background time after which the next foreground starts a new session.", "type": "integer", "minimum": 60, "maximum": 86400 }
+      }
+    }
+  }
+}

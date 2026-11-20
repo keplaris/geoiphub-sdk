@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/token/claims-common.schema.json",
+  "title": "Claims shared by all tokens",
+  "$defs": {
+    "iss": { "const": "https://s.geoiphub.com" },
+    "jti": { "type": "string", "pattern": "^[A-Za-z0-9_-]{16,32}$" },
+    "plt": { "$ref": "../common.schema.json#/$defs/platform" },
+    "env": { "description": "test for ak_test_ keys. Backends must refuse test tokens in production.", "enum": ["live", "test"] },
+    "vid": { "description": "Per-app visitor id of the device, stable across sessions of this app. Not linkable across apps.", "type": "string", "pattern": "^[A-Za-z0-9_-]{22}$" },
+    "cnf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jkt"],
+      "properties": { "jkt": { "$ref": "../common.schema.json#/$defs/jkt" } }
+    },
+    "att": { "description": "Platform attestation result for this check: pass, fail, none (not sent), error (sent but could not be verified).", "enum": ["pass", "fail", "none", "error"] }
+  }
+}

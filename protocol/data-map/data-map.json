@@ -1,0 +1,1737 @@
+{
+  "version": "1.0",
+  "updated": "2026-11-20",
+  "purpose_all": "Fraud prevention and security",
+  "rules": [
+    "Nothing is sent before start(), and nothing at all while consent is required and not given.",
+    "strict mode sends facts only around check() calls; full mode for the whole foreground session.",
+    "Child mode (child_mode false rows) sends no identifiers, no hardware model and no account hash.",
+    "The SDK never asks for a runtime permission. Every permission listed is a normal, install-time one, or the host's own.",
+    "Never collected: advertising id, IMEI, IMSI, SIM serial, phone number, MAC, Wi-Fi name, installed app list, clipboard, key values, screen content, precise location requested by the SDK, iOS boot time, disk space, keyboards or file timestamps.",
+    "Data is not shared with third parties and not used for advertising. GeoIPHub processes it for the customer, who is the controller.",
+    "Encrypted in transit (TLS 1.2 or later)."
+  ],
+  "retention_classes": {
+    "session-30d": "Kept with the session for 30 days, then deleted. Daily per-IP counts (no device or account data) are kept for 35 days.",
+    "device-12m": "Kept with the session for 30 days. A keyed link record for this install is kept while the install is active and deleted 12 months after it was last seen (proposed; confirm before 1.0)."
+  },
+  "plumbing": [
+    "hello.v",
+    "hello.pv",
+    "hello.sk",
+    "hello.sid",
+    "hello.cfgv",
+    "fp.app.seq",
+    "fp.app.trunc",
+    "fp.app.ev_dropped",
+    "fp.app.mods",
+    "pong.n",
+    "pong.ct",
+    "check.id",
+    "link.id",
+    "inline.id"
+  ],
+  "entries": [
+    {
+      "path": "hello.app.platform",
+      "what": "Platform name (android or ios).",
+      "purpose": "Choose the right checks and compare with the network stack.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.id",
+      "what": "Package name or bundle id of the host app.",
+      "purpose": "Check that the app key is used by the app it was issued for.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.ver",
+      "what": "Host app version name.",
+      "purpose": "Group results by app release.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.build",
+      "what": "Host app build number.",
+      "purpose": "Group results by app build.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.sdk",
+      "what": "SDK version.",
+      "purpose": "Protocol compatibility.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "hello.app.wrap",
+      "what": "Cross-platform wrapper name and version.",
+      "purpose": "Protocol compatibility.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "hello.app.cert",
+      "what": "SHA-256 of the app signing certificate.",
+      "purpose": "Detect repackaged apps.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.installer",
+      "what": "Which store or tool installed the app.",
+      "purpose": "Detect sideloaded copies when the customer allows store installs only.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.team",
+      "what": "Apple Team ID of the build.",
+      "purpose": "Match platform attestation to the right developer account.",
+      "platforms": [
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.dbg",
+      "what": "Host build is debuggable.",
+      "purpose": "Do not score debugger facts on debug builds.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.app.integrity",
+      "what": "Version of the integrity module.",
+      "purpose": "Protocol compatibility.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "hello.ct",
+      "what": "Device clock at session start.",
+      "purpose": "Detect clock tampering.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.tzo",
+      "what": "Device UTC offset.",
+      "purpose": "Compare the device time zone with the IP location.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "hello.mode",
+      "what": "Collection mode chosen by the host (full or strict).",
+      "purpose": "Respect the host's legal basis.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "hello.child",
+      "what": "Host marked the app as child-directed.",
+      "purpose": "Send no identifiers for child-directed apps.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "fp.app.hw.model",
+      "what": "Device model name.",
+      "purpose": "Check that the device is what it claims (model vs network stack, emulator traces).",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.mfr",
+      "what": "Device manufacturer.",
+      "purpose": "Consistency of device facts.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.brand",
+      "what": "Device brand.",
+      "purpose": "Consistency of device facts.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.os",
+      "what": "Operating system family.",
+      "purpose": "Consistency with the network stack.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.os_ver",
+      "what": "Operating system version.",
+      "purpose": "Choose checks that exist on this version.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.api",
+      "what": "Android API level.",
+      "purpose": "Choose checks that exist on this version.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.patch",
+      "what": "Android security patch month.",
+      "purpose": "Compare with the attested patch level.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.abi",
+      "what": "CPU instruction sets.",
+      "purpose": "Detect emulators and translated environments.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.cores",
+      "what": "CPU core count.",
+      "purpose": "Consistency of device facts; never used to identify the device.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.screen",
+      "what": "Screen size and density.",
+      "purpose": "Consistency of device facts; never used to identify the device.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.hw.sensors",
+      "what": "Counts of motion sensors present.",
+      "purpose": "Detect emulators and devices without sensors.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.ids.iid",
+      "what": "Random install id created by the SDK.",
+      "purpose": "Recognise the same install across sessions so blocks and history work.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "random",
+      "retention": "device-12m",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "fp.app.ids.iid_new",
+      "what": "The install id was just created.",
+      "purpose": "Count resets used to fake new devices.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "fp.app.ids.iid_age_d",
+      "what": "Days since the install id was created.",
+      "purpose": "Count resets used to fake new devices.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "count",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "fp.app.ids.aid_h",
+      "what": "Keyed hash of the Android app-scoped device id.",
+      "purpose": "Recognise the same device after a reinstall of this app.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "device-12m",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "fp.app.ids.vid_h",
+      "what": "Keyed hash of the iOS vendor id.",
+      "purpose": "Recognise the same device across sessions of this vendor's app.",
+      "platforms": [
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "device-12m",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "fp.app.ids.kc",
+      "what": "The install id was restored from the Keychain.",
+      "purpose": "Recognise reinstalls.",
+      "platforms": [
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "fp.app.locale.tz",
+      "what": "Device time zone name.",
+      "purpose": "Compare with the IP location.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.locale.tzo",
+      "what": "Device UTC offset.",
+      "purpose": "Compare with the IP location.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.locale.langs",
+      "what": "Preferred languages.",
+      "purpose": "Compare with the IP country.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.locale.region",
+      "what": "Locale region.",
+      "purpose": "Compare with the IP country.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.locale.h24",
+      "what": "24-hour clock setting.",
+      "purpose": "Consistency of locale facts.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.clock.ct",
+      "what": "Device clock.",
+      "purpose": "Detect clock tampering.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.clock.auto",
+      "what": "Automatic time is on.",
+      "purpose": "Detect clock tampering.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.transport",
+      "what": "Network type in use (Wi-Fi, cellular, VPN, ...).",
+      "purpose": "Compare the device's own network type with the IP type: the strongest mobile proxy signal.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "ACCESS_NETWORK_STATE",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.vpn",
+      "what": "A VPN is active.",
+      "purpose": "VPN and proxy detection.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "ACCESS_NETWORK_STATE",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.validated",
+      "what": "The network passed the system connectivity check.",
+      "purpose": "Context for network facts.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "ACCESS_NETWORK_STATE",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.metered",
+      "what": "The network is metered.",
+      "purpose": "Context for network facts.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "ACCESS_NETWORK_STATE",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.constrained",
+      "what": "Low Data Mode is on.",
+      "purpose": "Context for network facts.",
+      "platforms": [
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.private_dns",
+      "what": "Private DNS mode.",
+      "purpose": "Context for the DNS resolver check.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "ACCESS_NETWORK_STATE",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net.proxy",
+      "what": "Whether a proxy is set, its kind and address class, and a keyed hash of host:port.",
+      "purpose": "Detect proxies and interception tools. The address never leaves the device in clear.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.sim",
+      "what": "SIM state, SIM country and SIM operator code (no SIM serial, subscriber id or phone number).",
+      "purpose": "Compare the SIM country with the IP country.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "Location: Approximate location",
+      "apple_privacy": "CoarseLocation"
+    },
+    {
+      "path": "fp.app.net_op",
+      "what": "Registered mobile network country and operator code, roaming flag.",
+      "purpose": "Compare the mobile network with the IP.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "Location: Approximate location",
+      "apple_privacy": "CoarseLocation"
+    },
+    {
+      "path": "fp.app.sim_changed",
+      "what": "SIM operator or country changed since the last session.",
+      "purpose": "SIM swap hint.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.dev",
+      "what": "Developer options and USB or wireless debugging (unknown when hidden).",
+      "purpose": "Context for tampering checks.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.integrity_local",
+      "what": "Results of the tamper checks: counts and opaque marker ids for emulator, root, jailbreak, hooking, cloning, debugger, test runner, iOS app on a Mac.",
+      "purpose": "Detect modified devices and apps.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "integrity",
+      "default": "on",
+      "permission": "none",
+      "form": "opaque",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.env.profile",
+      "what": "Main, work or secondary user profile.",
+      "purpose": "Detect cloned and parallel app containers.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.env.proxy_sdk",
+      "what": "Opaque ids of known proxy SDK families found inside the host app itself.",
+      "purpose": "Warn the customer that their own app contains a proxy SDK.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "opaque",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "fp.app.scam.call",
+      "what": "A phone or voice call is active (yes or no).",
+      "purpose": "Protect users from phone scams during payments and logins.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.call_b",
+      "what": "Duration bucket of the active call.",
+      "purpose": "Protect users from phone scams.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "none",
+      "form": "bucketed",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.rec",
+      "what": "The screen is being recorded.",
+      "purpose": "Detect remote viewing scams.",
+      "platforms": [
+        "android"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "DETECT_SCREEN_RECORDING",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.cap",
+      "what": "The screen is recorded, mirrored or shared.",
+      "purpose": "Detect remote viewing scams.",
+      "platforms": [
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.mirror",
+      "what": "The screen is mirrored.",
+      "purpose": "Detect remote viewing scams.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.ext_display",
+      "what": "Number of external or virtual displays.",
+      "purpose": "Detect screen casting.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "none",
+      "form": "count",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.shots",
+      "what": "Number of screenshots in this session.",
+      "purpose": "Context for scam checks.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "DETECT_SCREEN_CAPTURE",
+      "form": "count",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.scam.a11y",
+      "what": "Number of enabled accessibility services, whether one is not a declared accessibility tool, whether one was enabled since the last session. Never names.",
+      "purpose": "Detect malware that takes over the device through accessibility.",
+      "platforms": [
+        "android"
+      ],
+      "module": "a11y",
+      "default": "off",
+      "permission": "none",
+      "form": "count",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App activity: Installed apps",
+      "apple_privacy": null
+    },
+    {
+      "path": "fp.app.scam.ra_app",
+      "what": "A remote-access app from a fixed short list is installed (yes or no).",
+      "purpose": "Detect remote-control scams.",
+      "platforms": [
+        "android"
+      ],
+      "module": "ra_q",
+      "default": "off",
+      "permission": "queries",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App activity: Installed apps",
+      "apple_privacy": null
+    },
+    {
+      "path": "fp.app.input",
+      "what": "Counts of touches that were generated, injected, from a virtual device, with impossible pressure, or obscured by an overlay.",
+      "purpose": "Detect automation and overlay attacks.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "input",
+      "default": "on",
+      "permission": "none",
+      "form": "count",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.input.bhv",
+      "what": "Touch and typing timing features: counts, duration histograms, spread of pressure and size. Never key values or positions, no stored templates.",
+      "purpose": "Tell scripts from people.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "touch",
+      "default": "off",
+      "permission": "none",
+      "form": "bucketed",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App activity: App interactions",
+      "apple_privacy": "ProductInteraction"
+    },
+    {
+      "path": "fp.app.attest_local.aapm",
+      "what": "Android Advanced Protection is on.",
+      "purpose": "Lower friction for well-protected users.",
+      "platforms": [
+        "android"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "QUERY_ADVANCED_PROTECTION_MODE",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.attest_local.lock_set",
+      "what": "A screen lock is set.",
+      "purpose": "Context: farm phones often have none.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net_probe.pin",
+      "what": "Result of the TLS check on our own endpoint.",
+      "purpose": "Detect traffic interception.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "net_probe",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net_probe.dns",
+      "what": "Whether the DNS check name resolved, and how fast.",
+      "purpose": "Find the device's DNS resolver (recorded on our side) and compare it with the IP.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "net_probe",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net_probe.v4",
+      "what": "The IPv4-only check host answered.",
+      "purpose": "Compare IPv4 and IPv6 exits.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "net_probe",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.net_probe.v6",
+      "what": "The IPv6-only check host answered.",
+      "purpose": "Compare IPv4 and IPv6 exits.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "net_probe",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "fp.app.loc",
+      "what": "A location fix the host app already had and passed in, rounded to 0.1 degree, with accuracy bucket, age and mock flag.",
+      "purpose": "Detect fake locations and location vs IP mismatch.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "loc",
+      "default": "off",
+      "permission": "host app location permission",
+      "form": "bucketed",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Location: Approximate location",
+      "apple_privacy": "CoarseLocation"
+    },
+    {
+      "path": "udp.via",
+      "what": "Which STUN server answered (ours or public).",
+      "purpose": "Weight the UDP address check.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "udp.ok",
+      "what": "The UDP check worked.",
+      "purpose": "Weight the UDP address check.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "udp.addr",
+      "what": "Public IP address seen over UDP.",
+      "purpose": "Detect proxies that do not carry UDP.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "INTERNET",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "Location: Approximate location",
+      "apple_privacy": "CoarseLocation"
+    },
+    {
+      "path": "udp.port",
+      "what": "Public UDP port.",
+      "purpose": "Detect NAT and relays.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "udp.fam",
+      "what": "IP family of the UDP check.",
+      "purpose": "Compare with the connection.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "udp.srv",
+      "what": "STUN server host used.",
+      "purpose": "Weight the UDP address check.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "udp.ms",
+      "what": "Round trip of the UDP check.",
+      "purpose": "Relay detection.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "udp.err",
+      "what": "Why the UDP check failed.",
+      "purpose": "Weight the UDP address check.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "ev.k",
+      "what": "Kind of session event (call started, screen recording started, VPN turned on, ...).",
+      "purpose": "Know what happened before a check.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "scam",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "ev.at",
+      "what": "Time of the event.",
+      "purpose": "Order events.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "ev.d",
+      "what": "New network type list for network changes, or a count.",
+      "purpose": "Know what happened before a check.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "account.h",
+      "what": "Hash of the host's account id. The raw id never leaves the device.",
+      "purpose": "Detect multi-accounting, promo abuse and account takeover.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "account",
+      "default": "off",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "device-12m",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Personal info: User IDs",
+      "apple_privacy": "UserID"
+    },
+    {
+      "path": "check.action",
+      "what": "Name of the moment being checked (login, payment, ...).",
+      "purpose": "Score each moment with the right rules.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App activity: App interactions",
+      "apple_privacy": "ProductInteraction"
+    },
+    {
+      "path": "check.nonce",
+      "what": "Opaque value from the customer's backend.",
+      "purpose": "Bind the token to one backend request.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "opaque",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "check.acct",
+      "what": "Hash of the host's account id.",
+      "purpose": "Same as account.h.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "account",
+      "default": "off",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Personal info: User IDs",
+      "apple_privacy": "UserID"
+    },
+    {
+      "path": "check.jkt",
+      "what": "Thumbprint of the device's proof public key.",
+      "purpose": "Bind tokens to this device.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "inline",
+      "default": "on",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "check.motion",
+      "what": "About 2 seconds of motion during a check, as variance buckets.",
+      "purpose": "Detect emulators and racks of phones lying still.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "motion",
+      "default": "on",
+      "permission": "none",
+      "form": "bucketed",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "check.fields",
+      "what": "Counts of pastes, time bucket and app switches in fields the host marked sensitive. Never content.",
+      "purpose": "Detect coached payments.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "touch",
+      "default": "off",
+      "permission": "none",
+      "form": "count",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App activity: App interactions",
+      "apple_privacy": "ProductInteraction"
+    },
+    {
+      "path": "check.hint",
+      "what": "Payee is new (set by the host).",
+      "purpose": "Detect coached payments.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "boolean",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": null,
+      "apple_privacy": null
+    },
+    {
+      "path": "check.att",
+      "what": "Platform attestation tokens or errors for this check.",
+      "purpose": "Prove the app and device are genuine.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "attest",
+      "default": "on",
+      "permission": "none",
+      "form": "opaque",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sdk",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "inline.jkt",
+      "what": "Thumbprint of the device's proof public key.",
+      "purpose": "Bind inline tokens to this device.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "inline",
+      "default": "on",
+      "permission": "none",
+      "form": "hashed",
+      "retention": "session-30d",
+      "child_mode": false,
+      "source": "sdk",
+      "play_data_safety": "Device or other IDs",
+      "apple_privacy": "DeviceID"
+    },
+    {
+      "path": "server.peer_ip",
+      "what": "IP address of the connection.",
+      "purpose": "IP intelligence and approximate location (computed on our side).",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "edge",
+      "play_data_safety": "Location: Approximate location",
+      "apple_privacy": "CoarseLocation"
+    },
+    {
+      "path": "server.network",
+      "what": "TLS and TCP fingerprint of the connection, HTTP protocol, network round trips.",
+      "purpose": "Check that the connection comes from the platform the SDK claims and is not relayed.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "core",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "edge",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    },
+    {
+      "path": "server.stun_source",
+      "what": "Source address of the UDP check, seen by our STUN server.",
+      "purpose": "Detect proxies that do not carry UDP.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "net_probe",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sensor",
+      "play_data_safety": "Location: Approximate location",
+      "apple_privacy": "CoarseLocation"
+    },
+    {
+      "path": "server.dns_resolver",
+      "what": "IP address of the DNS resolver that asked for the check name.",
+      "purpose": "Detect proxy-side resolvers and VPN leaks.",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "module": "net_probe",
+      "default": "on",
+      "permission": "none",
+      "form": "raw",
+      "retention": "session-30d",
+      "child_mode": true,
+      "source": "sensor",
+      "play_data_safety": "App info and performance: Diagnostics",
+      "apple_privacy": "OtherDiagnosticData"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "iss": "https://s.geoiphub.com",
+  "aud": "ak_Q2hhbmdlTWVJblRlc3RzMDEx",
+  "sub": "6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab",
+  "iat": 1795000000,
+  "exp": 1795000120,
+  "jti": "vJ3kq9TzR1mXo2Lp",
+  "pv": "1.0",
+  "env": "live",
+  "plt": "android",
+  "app": "com.example.shop",
+  "vid": "Zm9vYmFyYmF6cXV4MTIzNA",
+  "act": "payment",
+  "nonce": "srv-req-7f3a9c",
+  "a": "allow",
+  "da": "block",
+  "m": "monitor",
+  "v": "block",
+  "s": 91,
+  "sr": "high",
+  "ag": "none",
+  "att": "pass",
+  "uh": "kP3v9QzX2mL8tR4wY7bN1cF6hJ0sD5aE9gU2iO3pK1M",
+  "r": [
+    "app_scam_coached"
+  ],
+  "cnf": {
+    "jkt": "Zx8Wq2Er4Ty6Ui8Op0As2Df4Gh6Jk8Lz0Xc2Vb4Nm6Q"
+  }
+}

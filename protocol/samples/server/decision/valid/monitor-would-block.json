@@ -1,0 +1,8 @@
+{
+  "t": "decision",
+  "a": "allow",
+  "da": "block",
+  "m": "monitor",
+  "v": "block",
+  "why": "auto"
+}

@@ -1,0 +1,11 @@
+{
+  "t": "check",
+  "id": "c1",
+  "action": "login",
+  "nonce": "srv-req-7f3a9c",
+  "att": {
+    "aa": {
+      "kid": "bXlrZXlpZGJhc2U2NA=="
+    }
+  }
+}

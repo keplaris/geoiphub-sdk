@@ -1,0 +1,23 @@
+name: ios
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "Package.swift", "protocol/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "Package.swift", "protocol/**", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package resolves, privacy manifest, tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift package dump-package > /dev/null
+      - run: test -f ios/Sources/GeoIPHubTraffic/PrivacyInfo.xcprivacy
+      - name: Simulator tests
+        run: xcodebuild test -scheme GeoIPHubTraffic -destination 'platform=iOS Simulator,name=iPhone 16' -quiet
+        continue-on-error: true

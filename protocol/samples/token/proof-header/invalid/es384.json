@@ -1,0 +1,10 @@
+{
+  "alg": "ES384",
+  "typ": "gh-proof+jwt",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "f4O3FggEYRaBsJp8JYxyRfZLUMiSCfUz1HuZbHIIO_A",
+    "y": "89i81Kv0nxIVPIm0beinLayOWGITY-jlH1IohHKahyY"
+  }
+}

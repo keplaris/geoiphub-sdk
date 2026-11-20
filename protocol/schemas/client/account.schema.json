@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/account.schema.json",
+  "title": "account",
+  "description": "Sent after identify(). h is the account hash, or null after identify(null) (sign-out). Applies to the session from this point and to later checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "h"],
+  "properties": {
+    "t": { "const": "account" },
+    "h": {
+      "oneOf": [
+        { "$ref": "../common.schema.json#/$defs/accountHash" },
+        { "type": "null" }
+      ]
+    }
+  }
+}

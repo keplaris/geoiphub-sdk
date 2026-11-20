@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/verdict.schema.json",
+  "title": "verdict",
+  "description": "Answer to check with the same id. token is a signed verdict JWS (protocol/token/TOKEN-SPEC.md). r is present only when the app enables reasons in tokens.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "id", "a", "da", "m", "v", "sr", "ag", "token", "exp"],
+  "properties": {
+    "t": { "const": "verdict" },
+    "id": { "$ref": "../common.schema.json#/$defs/reqId" },
+    "a": { "$ref": "../common.schema.json#/$defs/decision" },
+    "da": { "$ref": "../common.schema.json#/$defs/decision" },
+    "m": { "$ref": "../common.schema.json#/$defs/enforcement" },
+    "v": { "$ref": "../common.schema.json#/$defs/verdict" },
+    "s": { "$ref": "../common.schema.json#/$defs/score" },
+    "sr": { "$ref": "../common.schema.json#/$defs/scamRisk" },
+    "ag": { "$ref": "../common.schema.json#/$defs/agent" },
+    "r": { "type": "array", "maxItems": 5, "uniqueItems": true, "items": { "$ref": "../common.schema.json#/$defs/reasonCode" } },
+    "token": { "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$", "maxLength": 2048 },
+    "exp": { "$ref": "../common.schema.json#/$defs/epochS" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "m": { "const": "monitor" } } },
+      "then": { "properties": { "a": { "const": "allow" } } }
+    }
+  ]
+}

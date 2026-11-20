@@ -1,0 +1,9 @@
+{
+  "t": "udp",
+  "via": "public",
+  "ok": true,
+  "addr": "2001:db8:1:2::7",
+  "port": 51000,
+  "fam": 6,
+  "ms": 52
+}

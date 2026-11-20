@@ -1,0 +1,31 @@
+{
+  "t": "check",
+  "id": "c2",
+  "action": "payment",
+  "nonce": "b3Jk:9912",
+  "acct": "kP3v9QzX2mL8tR4wY7bN1cF6hJ0sD5aE9gU2iO3pK1M",
+  "jkt": "Zx8Wq2Er4Ty6Ui8Op0As2Df4Gh6Jk8Lz0Xc2Vb4Nm6Q",
+  "motion": {
+    "n": 100,
+    "ms": 2000,
+    "acc": 3,
+    "gyr": 2,
+    "const": false
+  },
+  "fields": {
+    "marked": 2,
+    "paste": 1,
+    "dwell_b": "10to60s",
+    "app_switch": 2
+  },
+  "hint": {
+    "payee_new": true
+  },
+  "att": {
+    "pi": "eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIn0.integrity-token-sample-value",
+    "ka": [
+      "MIIB2zCCAYGgAwIBAgIBATAKBggqhkjOPQQDAjA5MQ==",
+      "MIICMjCCAbmgAwIBAgIKA4gmZ2BliZaGDjAKBggq=="
+    ]
+  }
+}

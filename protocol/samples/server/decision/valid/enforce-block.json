@@ -1,0 +1,8 @@
+{
+  "t": "decision",
+  "a": "block",
+  "da": "block",
+  "m": "enforce",
+  "v": "block",
+  "why": "visitor"
+}

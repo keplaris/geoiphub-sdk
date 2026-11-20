@@ -1,0 +1,16 @@
+{
+  "name": "verdict-monitor-block",
+  "description": "Monitor mode: a is allow, da is block. Valid token; the backend decides what to do with da.",
+  "token": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMS1hIiwidHlwIjoiZ2gtdmVyZGljdCtqd3QifQ.eyJpc3MiOiJodHRwczovL3MuZ2VvaXBodWIuY29tIiwiYXVkIjoiYWtfUTJoaGJtZGxUV1ZKYmxSbGMzUnpNREV4Iiwic3ViIjoiNmYxYzJhNGUtOWIzZC00YzVlLThhN2YtMDEyMzQ1Njc4OWFiIiwiaWF0IjoxNzk1MDAwMDAwLCJleHAiOjE3OTUwMDAxMjAsImp0aSI6InZKM2txOVR6UjFtWG8yTHAiLCJwdiI6IjEuMCIsImVudiI6ImxpdmUiLCJwbHQiOiJhbmRyb2lkIiwiYXBwIjoiY29tLmV4YW1wbGUuc2hvcCIsInZpZCI6IlptOXZZbUZ5WW1GNmNYVjRNVEl6TkEiLCJhY3QiOiJsb2dpbiIsIm5vbmNlIjoic3J2LXJlcS03ZjNhOWMiLCJhIjoiYWxsb3ciLCJkYSI6ImJsb2NrIiwibSI6Im1vbml0b3IiLCJ2IjoiYmxvY2siLCJzIjo4OCwic3IiOiJub25lIiwiYWciOiJub25lIiwiYXR0IjoicGFzcyIsInIiOlsiYXBwX2hvb2tpbmciLCJ1ZHBfaXBfbWlzbWF0Y2giXX0.Tx5iLF_YwUHQwDldn9E4nJRmcOoA1ompkr-Ife2277l7jhwg8LN0unCylWlTNbEI1toQgAA6LEZZTaKEStIgAA",
+  "verify": {
+    "appKeys": [
+      "ak_Q2hhbmdlTWVJblRlc3RzMDEx"
+    ],
+    "now": 1795000060,
+    "typ": "gh-verdict+jwt",
+    "nonce": "srv-req-7f3a9c",
+    "action": "login"
+  },
+  "expect": "valid",
+  "jwks": "../test-jwks.json"
+}

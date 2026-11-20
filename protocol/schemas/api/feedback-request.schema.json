@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/api/feedback-request.schema.json",
+  "title": "Feedback (request)",
+  "description": "POST https://api.geoiphub.com/v1/traffic/feedback with the account API key in x-api-key (server side only, never in an app), or from the dashboard. Labels a session so reason weights can be calibrated. Give the session by sid or by a verdict token the session produced.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["label"],
+  "properties": {
+    "sid": { "$ref": "../common.schema.json#/$defs/sid" },
+    "token": { "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$", "maxLength": 2048 },
+    "label": { "enum": ["fraud", "legit", "unsure"] },
+    "kind": { "description": "Optional fraud kind.", "enum": ["account_takeover", "fake_account", "promo_abuse", "payment_fraud", "scam_victim", "bot", "other"] },
+    "note": { "type": "string", "maxLength": 200 }
+  },
+  "oneOf": [
+    { "required": ["sid"], "not": { "required": ["token"] } },
+    { "required": ["token"], "not": { "required": ["sid"] } }
+  ]
+}

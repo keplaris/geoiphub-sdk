@@ -1,0 +1,8 @@
+{
+  "alg": "EdDSA",
+  "kid": "test-2026-11-a",
+  "typ": "gh-verdict+jwt",
+  "jwk": {
+    "kty": "OKP"
+  }
+}

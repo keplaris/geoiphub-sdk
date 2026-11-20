@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/api/error.schema.json",
+  "title": "HTTP API error",
+  "description": "Error body of the public HTTP endpoints (feedback). Same shape as the rest of the public API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["error"],
+  "properties": {
+    "error": { "enum": ["bad_request", "unauthorized", "forbidden", "session_unknown", "token_invalid", "rate_limited", "unavailable"] },
+    "message": { "type": "string", "maxLength": 300 }
+  }
+}

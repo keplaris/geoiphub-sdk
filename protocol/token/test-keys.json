@@ -1,0 +1,31 @@
+{
+  "warning": "TEST KEYS ONLY. Published on purpose for contract tests. Never trusted by any GeoIPHub service.",
+  "signing": {
+    "crv": "Ed25519",
+    "d": "KjScyEvFhafxZnFjfCCD0ZwImBfj6z_pOHlWH2KPb-8",
+    "x": "VEYBL7fWg2VM59mG_w2LGCnJaL68a60KMp_gOCPCN_4",
+    "kty": "OKP",
+    "kid": "test-2026-11-a"
+  },
+  "unpublished": {
+    "crv": "Ed25519",
+    "d": "GUo-s99gw2zj9kSOm5mtttUxEutM5EahHXyoUxBUA9c",
+    "x": "RA0wAoLQWN1iQ-ZaoHUZ1-wps-_DzDBCws3pxIIXHJg",
+    "kty": "OKP",
+    "kid": "test-2026-11-b"
+  },
+  "device": {
+    "kty": "EC",
+    "x": "f4O3FggEYRaBsJp8JYxyRfZLUMiSCfUz1HuZbHIIO_A",
+    "y": "89i81Kv0nxIVPIm0beinLayOWGITY-jlH1IohHKahyY",
+    "crv": "P-256",
+    "d": "knza0Wc9X5ENnjCBYuCfipDK5ajkjWHUwN_E9PUoL9g"
+  },
+  "attacker_device": {
+    "kty": "EC",
+    "x": "ZlSYcbT34AGXBi10-GzNE1rZAew1D1AQGtcLhrMZ8xc",
+    "y": "xF-xa3WG4xrZue9GIkcyul0PyQks-q_71ONL0lQYSfk",
+    "crv": "P-256",
+    "d": "t2i7XYIrmgMguYZb0pz34hp8J4KwU-STqxqkYnrmBak"
+  }
+}

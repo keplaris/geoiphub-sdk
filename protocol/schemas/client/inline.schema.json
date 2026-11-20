@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/inline.schema.json",
+  "title": "inline (request)",
+  "description": "Asks for an inline session token bound to the device proof key. The SDK asks again at 80% of the token lifetime while inline mode is on.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "id", "jkt"],
+  "properties": {
+    "t": { "const": "inline" },
+    "id": { "$ref": "../common.schema.json#/$defs/reqId" },
+    "jkt": { "$ref": "../common.schema.json#/$defs/jkt" }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/token/inline-claims.schema.json",
+  "title": "Inline token claims (typ gh-inline+jwt)",
+  "description": "Session token for inline mode. Sent as GeoIPHub-Token on the host's own API requests, always with a GeoIPHub-Proof signed by the key in cnf.jkt. Lifetime 300 s.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["iss", "aud", "sub", "iat", "exp", "jti", "pv", "env", "plt", "a", "da", "m", "v", "sr", "ag", "cnf"],
+  "properties": {
+    "iss": { "$ref": "claims-common.schema.json#/$defs/iss" },
+    "aud": { "$ref": "../common.schema.json#/$defs/appKey" },
+    "sub": { "$ref": "../common.schema.json#/$defs/sid" },
+    "iat": { "$ref": "../common.schema.json#/$defs/epochS" },
+    "exp": { "$ref": "../common.schema.json#/$defs/epochS" },
+    "jti": { "$ref": "claims-common.schema.json#/$defs/jti" },
+    "pv": { "type": "string", "pattern": "^1\\.[0-9]{1,3}$" },
+    "env": { "$ref": "claims-common.schema.json#/$defs/env" },
+    "plt": { "$ref": "claims-common.schema.json#/$defs/plt" },
+    "app": { "type": "string", "maxLength": 255 },
+    "vid": { "$ref": "claims-common.schema.json#/$defs/vid" },
+    "uh": { "$ref": "../common.schema.json#/$defs/accountHash" },
+    "a": { "$ref": "../common.schema.json#/$defs/decision" },
+    "da": { "$ref": "../common.schema.json#/$defs/decision" },
+    "m": { "$ref": "../common.schema.json#/$defs/enforcement" },
+    "v": { "$ref": "../common.schema.json#/$defs/verdict" },
+    "s": { "$ref": "../common.schema.json#/$defs/score" },
+    "sr": { "$ref": "../common.schema.json#/$defs/scamRisk" },
+    "ag": { "$ref": "../common.schema.json#/$defs/agent" },
+    "r": { "type": "array", "maxItems": 5, "uniqueItems": true, "items": { "$ref": "../common.schema.json#/$defs/reasonCode" } },
+    "cnf": { "$ref": "claims-common.schema.json#/$defs/cnf" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "m": { "const": "monitor" } } },
+      "then": { "properties": { "a": { "const": "allow" } } }
+    }
+  ]
+}

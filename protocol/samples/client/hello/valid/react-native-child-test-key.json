@@ -1,0 +1,19 @@
+{
+  "t": "hello",
+  "v": 1,
+  "pv": 0,
+  "sk": "ak_test_Q2hhbmdlTWVJblRlc3RzMDIx",
+  "ct": 1795000000123,
+  "mode": "full",
+  "child": true,
+  "app": {
+    "platform": "android",
+    "id": "com.example.kids",
+    "ver": "1.0.0",
+    "sdk": "0.9.0",
+    "wrap": {
+      "n": "react-native",
+      "v": "0.9.0"
+    }
+  }
+}

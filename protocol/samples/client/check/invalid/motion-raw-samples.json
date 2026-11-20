@@ -1,0 +1,17 @@
+{
+  "t": "check",
+  "id": "c1",
+  "action": "login",
+  "nonce": "srv-req-7f3a9c",
+  "motion": {
+    "n": 2,
+    "ms": 10,
+    "samples": [
+      [
+        0.1,
+        9.8,
+        0.2
+      ]
+    ]
+  }
+}

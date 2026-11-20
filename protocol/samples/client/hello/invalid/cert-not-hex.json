@@ -1,0 +1,21 @@
+{
+  "t": "hello",
+  "v": 1,
+  "pv": 0,
+  "sk": "ak_Q2hhbmdlTWVJblRlc3RzMDEx",
+  "ct": 1795000000123,
+  "tzo": 60,
+  "mode": "full",
+  "cfgv": 0,
+  "app": {
+    "platform": "android",
+    "id": "com.example.shop",
+    "ver": "4.12.0",
+    "build": "41200",
+    "sdk": "0.9.0",
+    "cert": "AA:BB:CC",
+    "installer": "com.android.vending",
+    "dbg": false,
+    "integrity": "0.9.0"
+  }
+}

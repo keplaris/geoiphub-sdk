@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/message.schema.json",
+  "title": "Server message",
+  "description": "Any message the edge sends to the app SDK. The SDK ignores message types and fields it does not know.",
+  "x-maxBytes": 65536,
+  "oneOf": [
+    { "$ref": "welcome.schema.json" },
+    { "$ref": "ping.schema.json" },
+    { "$ref": "cfg.schema.json" },
+    { "$ref": "decision.schema.json" },
+    { "$ref": "verdict.schema.json" },
+    { "$ref": "link.schema.json" },
+    { "$ref": "inline.schema.json" },
+    { "$ref": "err.schema.json" }
+  ]
+}

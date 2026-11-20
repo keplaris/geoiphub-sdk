@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/welcome.schema.json",
+  "title": "welcome",
+  "description": "Edge accepted hello. Unchanged from the web protocol. The nonce is part of every check binding.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "sid", "nonce", "st"],
+  "properties": {
+    "t": { "const": "welcome" },
+    "sid": { "$ref": "../common.schema.json#/$defs/sid" },
+    "nonce": { "$ref": "../common.schema.json#/$defs/serverNonce" },
+    "st": { "$ref": "../common.schema.json#/$defs/epochMs" }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/udp.schema.json",
+  "title": "udp",
+  "description": "Result of one raw UDP address check (STUN binding). With via own, the server also records the source address itself and that record wins; this message is only the client's view.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "via", "ok"],
+  "properties": {
+    "t": { "const": "udp" },
+    "via": { "description": "own: our STUN server. public: a public STUN server from config (low weight, client-reported).", "enum": ["own", "public"] },
+    "ok": { "type": "boolean" },
+    "addr": { "$ref": "../common.schema.json#/$defs/ip" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "fam": { "enum": [4, 6] },
+    "srv": { "$ref": "../common.schema.json#/$defs/host" },
+    "ms": { "description": "Round trip of the binding request.", "type": "integer", "minimum": 0, "maximum": 30000 },
+    "err": { "enum": ["timeout", "blocked", "no_network", "parse", "other"] }
+  },
+  "if": { "properties": { "ok": { "const": true } } },
+  "then": { "required": ["addr", "port", "fam", "ms"] },
+  "else": { "required": ["err"] }
+}

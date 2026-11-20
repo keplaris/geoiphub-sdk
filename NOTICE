@@ -1,0 +1,7 @@
+GeoIPHub app SDK
+Copyright 2026 The GeoIPHub authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The closed integrity module (GeoIPHubIntegrity for iOS, com.geoiphub:traffic-integrity for Android) is
+distributed as a binary under its own licence terms and is not part of this repository or of this licence.

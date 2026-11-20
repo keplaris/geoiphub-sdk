@@ -1,0 +1,132 @@
+{
+  "t": "fp",
+  "d": {
+    "app": {
+      "seq": 2,
+      "mods": {
+        "scam": true,
+        "input": true,
+        "touch": true,
+        "motion": true,
+        "net_probe": true,
+        "attest": true,
+        "a11y": false,
+        "ra_q": false,
+        "loc": true,
+        "integrity": true
+      },
+      "hw": {
+        "model": "iPhone17,1",
+        "os": "ios",
+        "os_ver": "27.2"
+      },
+      "ids": {
+        "iid": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "iid_new": true,
+        "iid_age_d": 0,
+        "vid_h": "Zx8Wq2Er4Ty6Ui8Op0As2Df4Gh6Jk8Lz0Xc2Vb4Nm6Q",
+        "kc": true
+      },
+      "locale": {
+        "tz": "America/New_York",
+        "tzo": -300,
+        "langs": [
+          "en-US"
+        ],
+        "region": "us",
+        "h24": false
+      },
+      "clock": {
+        "ct": 1795000000135
+      },
+      "net": {
+        "transport": [
+          "wifi"
+        ],
+        "vpn": {
+          "on": true,
+          "src": "heuristic"
+        },
+        "constrained": false,
+        "metered": false,
+        "proxy": {
+          "set": true,
+          "kind": "http",
+          "cls": "loopback",
+          "h": "kP3v9QzX2mL8tR4wY7bN1cF6hJ0sD5aE9gU2iO3pK1M"
+        }
+      },
+      "integrity_local": {
+        "v": "0.9.0",
+        "set": "i1",
+        "ms": 9,
+        "jb": {
+          "n": 0
+        },
+        "hook": {
+          "n": 1,
+          "m": [
+            "h12"
+          ]
+        },
+        "debugger": false,
+        "instr": false,
+        "on_mac": false,
+        "sim_env": false
+      },
+      "scam": {
+        "call": true,
+        "call_b": "5to15m",
+        "cap": true,
+        "ext_display": 1,
+        "shots": 2
+      },
+      "input": {
+        "total": 120,
+        "gen": 0,
+        "inj": 0,
+        "bhv": {
+          "taps": 40,
+          "swipes": 12,
+          "tap_ms": [
+            0,
+            8,
+            20,
+            9,
+            3,
+            0
+          ],
+          "key_ms": [
+            0,
+            1,
+            12,
+            20,
+            8,
+            2
+          ],
+          "press_sd": 0.21,
+          "size_sd": 0.12
+        }
+      },
+      "attest_local": {
+        "lock_set": true
+      },
+      "net_probe": {
+        "pin": "mismatch",
+        "dns": {
+          "ok": false
+        },
+        "v4": true,
+        "v6": null
+      },
+      "loc": {
+        "lat": 40.7,
+        "lon": -74,
+        "acc": "lt1km",
+        "age_s": 30,
+        "mock": false
+      },
+      "ev_dropped": 0
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/ev.schema.json",
+  "title": "ev",
+  "description": "A session event: a fact that changed during the session. At most 50 per session (cfg.limits.ev); the SDK drops the rest and counts them in the next fp as ev_dropped. Events never carry content, names or coordinates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "k", "at"],
+  "properties": {
+    "t": { "const": "ev" },
+    "k": {
+      "enum": [
+        "fg", "bg",
+        "net_change", "vpn_on", "vpn_off", "proxy_on", "proxy_off",
+        "call_start", "call_end",
+        "rec_start", "rec_end", "mirror_start", "mirror_end", "cap_start", "cap_end",
+        "ext_display_on", "ext_display_off", "shot",
+        "a11y_on", "a11y_off",
+        "overlay", "auto_input",
+        "debugger_on", "hook_seen"
+      ]
+    },
+    "at": { "$ref": "../common.schema.json#/$defs/epochMs" },
+    "d": {
+      "description": "Small detail for some kinds. net_change: the new transport list.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "transport": {
+          "type": "array",
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "enum": ["wifi", "cellular", "ethernet", "vpn", "bluetooth", "usb", "satellite", "other", "none"] }
+        },
+        "n": { "type": "integer", "minimum": 0, "maximum": 1000 }
+      }
+    }
+  }
+}

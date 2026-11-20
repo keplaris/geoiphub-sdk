@@ -1,0 +1,10 @@
+{
+  "t": "udp",
+  "via": "own",
+  "ok": true,
+  "addr": "203.0.113.7",
+  "port": 40211,
+  "fam": 4,
+  "srv": "stun.geoiphub.com",
+  "ms": 38
+}

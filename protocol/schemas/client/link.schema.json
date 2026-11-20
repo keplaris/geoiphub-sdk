@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/link.schema.json",
+  "title": "link (request)",
+  "description": "Asks for a 60 second, one-use link token that joins this app session with a web visit of the same customer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "id"],
+  "properties": {
+    "t": { "const": "link" },
+    "id": { "$ref": "../common.schema.json#/$defs/reqId" }
+  }
+}

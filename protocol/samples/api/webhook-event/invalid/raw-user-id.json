@@ -1,0 +1,25 @@
+{
+  "id": "evt_3kL9mQ2wX7vB1nZ5",
+  "type": "scam.high",
+  "created": 1795000003,
+  "env": "live",
+  "aud": "ak_Q2hhbmdlTWVJblRlc3RzMDEx",
+  "sid": "6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab",
+  "data": {
+    "act": "payment",
+    "a": "allow",
+    "da": "block",
+    "m": "monitor",
+    "v": "block",
+    "s": 91,
+    "sr": "high",
+    "ag": "none",
+    "r": [
+      "app_scam_coached",
+      "app_scam_call"
+    ],
+    "uh": "kP3v9QzX2mL8tR4wY7bN1cF6hJ0sD5aE9gU2iO3pK1M",
+    "plt": "android",
+    "user_id": "12345"
+  }
+}

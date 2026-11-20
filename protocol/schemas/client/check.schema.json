@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/check.schema.json",
+  "title": "check",
+  "description": "Asks for a verdict at one moment (login, payment, ...). Core rescores the session with these extra facts and signs a verdict token. Answered by verdict with the same id, or err with the same id. At most cfg.limits.checks per session.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "id", "action"],
+  "properties": {
+    "t": { "const": "check" },
+    "id": { "$ref": "../common.schema.json#/$defs/reqId" },
+    "action": { "$ref": "../common.schema.json#/$defs/action" },
+    "nonce": { "$ref": "../common.schema.json#/$defs/customerNonce" },
+    "acct": { "description": "Account hash, when identify() was called. Same value as the last account message.", "$ref": "../common.schema.json#/$defs/accountHash" },
+    "jkt": { "description": "Device proof key thumbprint. When present the token carries cnf.jkt.", "$ref": "../common.schema.json#/$defs/jkt" },
+    "motion": { "$ref": "#/$defs/motion" },
+    "fields": { "$ref": "#/$defs/fields" },
+    "hint": {
+      "description": "Facts only the host knows.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "payee_new": { "description": "The payment goes to a payee added in this session or recently.", "type": "boolean" }
+      }
+    },
+    "att": { "$ref": "#/$defs/att" }
+  },
+  "$defs": {
+    "axis": {
+      "description": "Variance of the magnitude over the sampling window, as a bucket index 0 (flat) to 7 (strong motion).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "motion": {
+      "description": "About 2 s of accelerometer and gyroscope taken during the check. Only bucketed variance leaves the device.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n", "ms"],
+      "properties": {
+        "n": { "description": "Samples taken.", "type": "integer", "minimum": 0, "maximum": 1000 },
+        "ms": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "acc": { "$ref": "#/$defs/axis" },
+        "gyr": { "$ref": "#/$defs/axis" },
+        "const": { "description": "Every sample had exactly the same value.", "type": "boolean" }
+      }
+    },
+    "fields": {
+      "description": "Counts from views the host marked sensitive. Never content.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "marked": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "paste": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "dwell_b": { "description": "Time spent in marked fields before the check.", "enum": ["lt2s", "2to10s", "10to60s", "gt60s"] },
+        "app_switch": { "description": "Times the app went to the background since the first marked field got focus.", "type": "integer", "minimum": 0, "maximum": 1000 }
+      }
+    },
+    "attError": {
+      "enum": ["unavailable", "not_configured", "quota", "timeout", "network", "unsupported", "other"]
+    },
+    "att": {
+      "description": "Platform attestation bound to this check. The binding value is defined in protocol/README.md section 5.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pi": { "description": "Android: Play Integrity standard token, requestHash = binding in hex.", "type": "string", "minLength": 16, "maxLength": 16384 },
+        "pi_err": { "$ref": "#/$defs/attError" },
+        "ka": {
+          "description": "Android: key attestation certificate chain, leaf first, each DER in base64. Challenge = binding bytes.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "maxLength": 8192 }
+        },
+        "ka_err": { "$ref": "#/$defs/attError" },
+        "aa": {
+          "description": "iOS App Attest. att (attestation object) only the first time a key is used; asr (assertion) every time. clientDataHash = binding.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kid"],
+          "properties": {
+            "kid": { "description": "App Attest key id, base64.", "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "maxLength": 128 },
+            "att": { "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "maxLength": 16384 },
+            "asr": { "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "maxLength": 4096 },
+            "env": { "enum": ["production", "development"] }
+          },
+          "anyOf": [{ "required": ["att"] }, { "required": ["asr"] }]
+        },
+        "aa_err": { "$ref": "#/$defs/attError" },
+        "dc": { "description": "iOS DeviceCheck token, base64.", "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$", "maxLength": 8192 },
+        "dc_err": { "$ref": "#/$defs/attError" }
+      }
+    }
+  }
+}

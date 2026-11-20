@@ -1,0 +1,9 @@
+{
+  "t": "check",
+  "id": "c5",
+  "action": "transfer",
+  "att": {
+    "pi_err": "quota",
+    "ka_err": "unsupported"
+  }
+}

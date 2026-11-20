@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "n": "abc",
+      "e": "AQAB",
+      "kid": "rsa-key-0001",
+      "use": "sig",
+      "alg": "RS256"
+    }
+  ]
+}

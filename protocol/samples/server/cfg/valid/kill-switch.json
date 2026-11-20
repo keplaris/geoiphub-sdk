@@ -1,0 +1,7 @@
+{
+  "t": "cfg",
+  "ver": 8,
+  "ttl_s": 3600,
+  "enf": "monitor",
+  "kill": true
+}

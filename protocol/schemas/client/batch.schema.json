@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/batch.schema.json",
+  "title": "HTTP batch (request)",
+  "description": "Body of POST https://s.geoiphub.com/v1/e?k=<appKey>&v=1 when the WebSocket is not available. Apps send no Origin header. The first batch of a session starts with hello; later batches carry sid. At most 32 messages and 256 KiB.",
+  "x-maxBytes": 262144,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["msgs"],
+  "properties": {
+    "sid": { "$ref": "../common.schema.json#/$defs/sid" },
+    "msgs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "message.schema.json" }
+    }
+  }
+}

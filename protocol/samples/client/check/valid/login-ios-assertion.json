@@ -1,0 +1,12 @@
+{
+  "t": "check",
+  "id": "c4",
+  "action": "login",
+  "att": {
+    "aa": {
+      "kid": "bXlrZXlpZGJhc2U2NA==",
+      "asr": "omlzaWduYXR1cmVYRzBF",
+      "env": "production"
+    }
+  }
+}

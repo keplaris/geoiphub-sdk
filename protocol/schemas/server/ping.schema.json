@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/ping.schema.json",
+  "title": "ping",
+  "description": "Round-trip probe. The SDK answers with pong at once, from the socket thread.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "n", "st"],
+  "properties": {
+    "t": { "const": "ping" },
+    "n": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "st": { "$ref": "../common.schema.json#/$defs/epochMs" }
+  }
+}

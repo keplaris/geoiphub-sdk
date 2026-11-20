@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/token/header.schema.json",
+  "title": "Token JOSE header",
+  "description": "Protected header of every token GeoIPHub signs. Verifiers accept only alg EdDSA and must check typ.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["alg", "kid", "typ"],
+  "properties": {
+    "alg": { "const": "EdDSA" },
+    "kid": { "type": "string", "pattern": "^[A-Za-z0-9_-]{8,64}$" },
+    "typ": { "enum": ["gh-verdict+jwt", "gh-inline+jwt", "gh-link+jwt"] }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "verdict-wrong-nonce",
+  "description": "Backend expected another nonce.",
+  "token": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMS1hIiwidHlwIjoiZ2gtdmVyZGljdCtqd3QifQ.eyJpc3MiOiJodHRwczovL3MuZ2VvaXBodWIuY29tIiwiYXVkIjoiYWtfUTJoaGJtZGxUV1ZKYmxSbGMzUnpNREV4Iiwic3ViIjoiNmYxYzJhNGUtOWIzZC00YzVlLThhN2YtMDEyMzQ1Njc4OWFiIiwiaWF0IjoxNzk1MDAwMDAwLCJleHAiOjE3OTUwMDAxMjAsImp0aSI6InZKM2txOVR6UjFtWG8yTHAiLCJwdiI6IjEuMCIsImVudiI6ImxpdmUiLCJwbHQiOiJhbmRyb2lkIiwiYXBwIjoiY29tLmV4YW1wbGUuc2hvcCIsInZpZCI6IlptOXZZbUZ5WW1GNmNYVjRNVEl6TkEiLCJhY3QiOiJsb2dpbiIsIm5vbmNlIjoic3J2LXJlcS03ZjNhOWMiLCJhIjoiYWxsb3ciLCJkYSI6ImFsbG93IiwibSI6ImVuZm9yY2UiLCJ2IjoiYWxsb3ciLCJzIjoxMiwic3IiOiJub25lIiwiYWciOiJub25lIiwiYXR0IjoicGFzcyJ9.-JNF5N9boq-enS_C37KKwB2fqWNd9imiHzdpuagynQg6wKTSSjH0siw3HP08YFOTLtpgeuA1KW1puxe6BzWFAw",
+  "verify": {
+    "appKeys": [
+      "ak_Q2hhbmdlTWVJblRlc3RzMDEx"
+    ],
+    "now": 1795000060,
+    "typ": "gh-verdict+jwt",
+    "nonce": "other",
+    "action": "login"
+  },
+  "expect": "nonce",
+  "jwks": "../test-jwks.json"
+}

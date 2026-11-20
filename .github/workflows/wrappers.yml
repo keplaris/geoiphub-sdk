@@ -1,0 +1,64 @@
+name: wrappers
+
+on:
+  push:
+    branches: [main]
+    paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", ".github/workflows/wrappers.yml"]
+  pull_request:
+    paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", ".github/workflows/wrappers.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  react-native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: hashFiles('react-native/package.json') != ''
+        with:
+          node-version: "22"
+      - working-directory: react-native
+        if: hashFiles('react-native/package.json') != ''
+        run: npm ci && npm test --if-present && npx tsc --noEmit
+  capacitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: hashFiles('capacitor/package.json') != ''
+        with:
+          node-version: "22"
+      - working-directory: capacitor
+        if: hashFiles('capacitor/package.json') != ''
+        run: npm ci && npm run build --if-present
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        if: hashFiles('flutter/pubspec.yaml') != ''
+        with:
+          channel: stable
+      - working-directory: flutter
+        if: hashFiles('flutter/pubspec.yaml') != ''
+        run: flutter pub get && flutter analyze && flutter test
+  kmp:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: hashFiles('kmp/gradlew') != ''
+        with:
+          distribution: temurin
+          java-version: "17"
+      - working-directory: kmp
+        if: hashFiles('kmp/gradlew') != ''
+        run: ./gradlew --no-daemon allTests
+  unity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "placeholder until W9 adds the Unity test runner (needs a Unity licence secret)"
+        if: hashFiles('unity/com.geoiphub.traffic/package.json') != ''

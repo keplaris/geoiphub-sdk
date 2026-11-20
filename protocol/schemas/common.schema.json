@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/common.schema.json",
+  "title": "Shared definitions",
+  "description": "Types shared by every GeoIPHub app SDK message, token and API body.",
+  "$defs": {
+    "appKey": {
+      "description": "App key from the dashboard. Live keys are ak_ + 24 base64url characters; test keys are ak_test_ + 24. Core never issues a live key whose random part starts with test_.",
+      "type": "string",
+      "pattern": "^ak_(test_)?[A-Za-z0-9_-]{24}$"
+    },
+    "sid": {
+      "description": "Session id issued by the edge in welcome. UUID v4, lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "serverNonce": {
+      "description": "16 random bytes, base64url without padding, issued in welcome.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22}$"
+    },
+    "epochMs": {
+      "description": "Unix time in milliseconds.",
+      "type": "integer",
+      "minimum": 1500000000000,
+      "maximum": 4102444800000
+    },
+    "epochS": {
+      "description": "Unix time in seconds.",
+      "type": "integer",
+      "minimum": 1500000000,
+      "maximum": 4102444800
+    },
+    "reqId": {
+      "description": "Client-chosen request id, unique within a session. Echoed in the matching server reply.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "action": {
+      "description": "Name of the moment being checked. Lower case letters, digits and underscore, 1 to 32 characters. Names starting with an underscore are reserved. Names starting with test_ only have meaning on test keys.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]{0,31}$"
+    },
+    "customerNonce": {
+      "description": "Opaque value from the customer's backend, echoed in the token. 1 to 64 URL-safe characters.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~:+/=-]{1,64}$"
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["android", "ios"]
+    },
+    "wrapper": {
+      "type": "string",
+      "enum": ["react-native", "expo", "flutter", "capacitor", "kmp", "unity"]
+    },
+    "decision": {
+      "description": "Action the app applies.",
+      "type": "string",
+      "enum": ["allow", "block"]
+    },
+    "verdict": {
+      "description": "Risk class from scoring: allow < 30 <= challenge < 70 <= block.",
+      "type": "string",
+      "enum": ["allow", "challenge", "block"]
+    },
+    "enforcement": {
+      "description": "monitor: the verdict is reported but never applied. enforce: block decisions are applied.",
+      "type": "string",
+      "enum": ["monitor", "enforce"]
+    },
+    "collectionMode": {
+      "description": "full: collect for the whole session. strict: collect only around check() calls.",
+      "type": "string",
+      "enum": ["full", "strict"]
+    },
+    "scamRisk": {
+      "type": "string",
+      "enum": ["none", "elevated", "high"]
+    },
+    "agent": {
+      "description": "none, undeclared, or declared:<operator id>.",
+      "type": "string",
+      "pattern": "^(none|undeclared|declared:[a-z0-9][a-z0-9.-]{0,62})$"
+    },
+    "reasonCode": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,47}$"
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "b64url32": {
+      "description": "32 bytes, base64url without padding (43 characters).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "accountHash": {
+      "description": "base64url(SHA-256(\"gh-acct-v1\\n\" + appKey + \"\\n\" + accountId)). The raw account id never leaves the device.",
+      "$ref": "#/$defs/b64url32"
+    },
+    "jkt": {
+      "description": "RFC 7638 SHA-256 thumbprint of the device proof key (P-256), base64url.",
+      "$ref": "#/$defs/b64url32"
+    },
+    "ip": {
+      "type": "string",
+      "anyOf": [
+        { "format": "ipv4", "pattern": "^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$" },
+        { "format": "ipv6", "pattern": "^[0-9a-fA-F:.]{2,45}$" }
+      ]
+    },
+    "host": {
+      "type": "string",
+      "pattern": "^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$"
+    },
+    "tristate": {
+      "description": "true, false, or unknown when the platform hides the value.",
+      "enum": [true, false, "unknown"]
+    },
+    "markers": {
+      "description": "Opaque probe marker ids from the integrity module. Their meaning is server-side only.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "m": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z]{1,4}[0-9]{1,3}$" }
+        }
+      }
+    },
+    "countryIso": {
+      "description": "ISO 3166-1 alpha-2, lower case.",
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "mccmnc": {
+      "type": "string",
+      "pattern": "^[0-9]{5,6}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,6}(-[0-9A-Za-z.-]{1,32})?$"
+    },
+    "shortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    }
+  }
+}

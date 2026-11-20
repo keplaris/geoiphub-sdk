@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/err.schema.json",
+  "title": "err",
+  "description": "Error. Without id it ends the session: the edge closes the socket and the SDK fails open (allow). With id it answers only that request (check, link, inline) and the session goes on.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "code"],
+  "properties": {
+    "t": { "const": "err" },
+    "code": {
+      "enum": ["bad_website", "rate_limited", "too_large", "bad_message", "unavailable", "check_limit", "not_ready", "disabled"]
+    },
+    "id": { "$ref": "../common.schema.json#/$defs/reqId" },
+    "retry_ms": { "description": "Earliest retry the server accepts.", "type": "integer", "minimum": 0, "maximum": 3600000 }
+  },
+  "if": { "required": ["id"] },
+  "then": { "properties": { "code": { "enum": ["rate_limited", "too_large", "bad_message", "unavailable", "check_limit", "not_ready", "disabled"] } } },
+  "else": { "properties": { "code": { "enum": ["bad_website", "rate_limited", "too_large", "bad_message", "unavailable", "disabled"] } } }
+}

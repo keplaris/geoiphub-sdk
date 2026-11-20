@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/server/decision.schema.json",
+  "title": "decision",
+  "description": "Session decision, once per session, repeated on resume. a is what the app applies. For app keys the edge also sends da, m and v. In monitor mode a is always allow and da is what enforce mode would apply. The web script reads only a.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t", "a"],
+  "properties": {
+    "t": { "const": "decision" },
+    "a": { "$ref": "../common.schema.json#/$defs/decision" },
+    "da": { "$ref": "../common.schema.json#/$defs/decision" },
+    "m": { "$ref": "../common.schema.json#/$defs/enforcement" },
+    "v": { "$ref": "../common.schema.json#/$defs/verdict" },
+    "why": { "description": "Why the action is block: a dashboard block of this device or IP, or auto block.", "enum": ["visitor", "ip", "prefix", "rule", "auto", null] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "m": { "const": "monitor" } }, "required": ["m"] },
+      "then": { "properties": { "a": { "const": "allow" } } }
+    }
+  ]
+}
