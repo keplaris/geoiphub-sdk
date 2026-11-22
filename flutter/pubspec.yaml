@@ -1,0 +1,30 @@
+name: geoiphub_traffic
+description: GeoIPHub traffic protection for Flutter apps. Session decisions, verdict tokens for your backend and inline request signing, backed by the native Android and iOS SDKs.
+version: 0.9.0
+homepage: https://geoiphub.com
+repository: https://github.com/keplaris/geoiphub-sdk/tree/main/flutter
+issue_tracker: https://github.com/keplaris/geoiphub-sdk/issues
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.3
+  http: ^1.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.geoiphub.traffic.flutter
+        pluginClass: GeoIPHubTrafficPlugin
+      ios:
+        pluginClass: GeoIPHubTrafficPlugin

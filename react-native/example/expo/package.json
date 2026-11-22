@@ -1,0 +1,17 @@
+{
+  "name": "geoiphub-expo-example",
+  "version": "0.9.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "prebuild": "expo prebuild",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
+  },
+  "dependencies": {
+    "@geoiphub/traffic-react-native": "file:../..",
+    "expo": "~52.0.0",
+    "react": "18.3.1",
+    "react-native": "0.76.9"
+  }
+}

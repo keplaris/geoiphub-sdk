@@ -1,0 +1,1 @@
+-keep class com.geoiphub.traffic.kmp.GeoIPHubInitializer { <init>(); }

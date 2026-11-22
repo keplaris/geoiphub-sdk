@@ -1,0 +1,20 @@
+{
+  "version": "0.9.0",
+  "packages": [
+    "com.anydesk.anydeskandroid",
+    "com.teamviewer.quicksupport.market",
+    "com.teamviewer.host.market",
+    "com.teamviewer.teamviewer.market.mobile",
+    "com.carriez.flutter_hbb",
+    "com.rustdesk.rustdesk",
+    "com.splashtop.sos",
+    "com.splashtop.remote.pad.v2",
+    "com.realvnc.viewer.android",
+    "com.google.chromeremotedesktop",
+    "com.sand.airdroid",
+    "com.sand.airmirror",
+    "com.zoho.assist.agent",
+    "com.microsoft.rdc.androidx",
+    "com.remotepc.viewer"
+  ]
+}

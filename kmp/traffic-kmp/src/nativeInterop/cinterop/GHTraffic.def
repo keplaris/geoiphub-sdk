@@ -1,0 +1,4 @@
+language = Objective-C
+package = com.geoiphub.traffic.kmp.facade
+headers = GHTraffic.h
+headerFilter = GHTraffic.h

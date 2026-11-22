@@ -1,0 +1,7 @@
+node_modules/
+dist/
+ios/Vendor/
+example/node_modules/
+example/dist/
+example/android/
+example/ios/
