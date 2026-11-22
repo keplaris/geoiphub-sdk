@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="com.anydesk.anydeskandroid" />
+        <package android:name="com.teamviewer.quicksupport.market" />
+        <package android:name="com.teamviewer.teamviewer.market.mobile" />
+        <package android:name="com.teamviewer.host.market" />
+        <package android:name="com.carriez.flutter_hbb" />
+        <package android:name="com.realvnc.viewer.android" />
+        <package android:name="com.google.chromeremotedesktop" />
+        <package android:name="com.microsoft.rdc.androidx" />
+        <package android:name="com.sand.airdroid" />
+        <package android:name="com.sand.airmirror" />
+        <package android:name="com.splashtop.remote.pad.v2" />
+        <package android:name="com.splashtop.sos" />
+        <package android:name="com.zoho.assist" />
+        <package android:name="com.logmein.rescuemobile" />
+        <package android:name="com.remotepc.viewer" />
+    </queries>
+</manifest>

@@ -1,0 +1,143 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    `maven-publish`
+    signing
+}
+
+val sdkVersion = providers.gradleProperty("VERSION_NAME").get()
+val protocolDir = rootProject.layout.projectDirectory.dir("../protocol").asFile
+val contractOut = layout.buildDirectory.dir("contract").get().asFile
+
+android {
+    namespace = "com.geoiphub.traffic"
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 23
+        consumerProguardFiles("consumer-rules.pro")
+        buildConfigField("String", "SDK_VERSION", "\"$sdkVersion\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+            all {
+                it.systemProperty("geoiphub.protocolDir", protocolDir.absolutePath)
+                it.systemProperty("geoiphub.contractOut", contractOut.absolutePath)
+            }
+        }
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+    }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+            withJavadocJar()
+        }
+    }
+}
+
+kotlin {
+    explicitApi()
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
+        freeCompilerArgs.add("-Xjvm-default=all")
+    }
+}
+
+dependencies {
+    api(libs.okhttp)
+    compileOnly(libs.play.integrity)
+    testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+}
+
+val contractCheck by tasks.registering(Exec::class) {
+    group = "verification"
+    description = "Validates the messages the unit tests produced against the protocol schemas."
+    dependsOn("testDebugUnitTest")
+    workingDir = rootProject.projectDir
+    commandLine("node", "tools/validate-produced.mjs", contractOut.absolutePath)
+}
+
+val sizeReport by tasks.registering {
+    group = "verification"
+    description = "Fails when the release AAR is over the 150 KB budget."
+    dependsOn("assembleRelease")
+    doLast {
+        val aar = layout.buildDirectory.file("outputs/aar/traffic-release.aar").get().asFile
+        val kb = aar.length() / 1024.0
+        println("traffic-release.aar: %.1f KB".format(kb))
+        check(aar.length() <= 150 * 1024) { "AAR is %.1f KB, budget is 150 KB".format(kb) }
+    }
+}
+
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = "com.geoiphub"
+            artifactId = "traffic-android"
+            version = sdkVersion
+            afterEvaluate { from(components["release"]) }
+            pom {
+                name.set("GeoIPHub Traffic for Android")
+                description.set("Device, network and scam signals with signed verdict tokens for Android apps.")
+                url.set("https://github.com/keplaris/geoiphub-sdk")
+                licenses {
+                    license {
+                        name.set("The Apache License, Version 2.0")
+                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set("geoiphub")
+                        name.set("GeoIPHub")
+                    }
+                }
+                scm {
+                    url.set("https://github.com/keplaris/geoiphub-sdk")
+                    connection.set("scm:git:https://github.com/keplaris/geoiphub-sdk.git")
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = "staging"
+            url = uri(rootProject.layout.buildDirectory.dir("staging-repo"))
+        }
+    }
+}
+
+signing {
+    val key = System.getenv("SIGNING_KEY")
+    val password = System.getenv("SIGNING_PASSWORD")
+    isRequired = key != null
+    if (key != null) {
+        useInMemoryPgpKeys(key, password)
+        sign(publishing.publications)
+    }
+}

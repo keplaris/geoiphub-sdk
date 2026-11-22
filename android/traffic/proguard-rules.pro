@@ -1,0 +1,12 @@
+-keep public class com.geoiphub.traffic.* { public protected *; }
+-keep public interface com.geoiphub.traffic.* { *; }
+-keep public enum com.geoiphub.traffic.* { *; }
+-keep class com.geoiphub.traffic.internal.block.BlockActivity
+-keep class kotlin.Metadata { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,RuntimeVisibleAnnotations,KotlinMetadata
+-repackageclasses com.geoiphub.traffic.internal
+-dontwarn com.google.android.play.core.integrity.**
+-dontwarn com.google.android.gms.tasks.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
