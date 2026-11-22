@@ -471,8 +471,14 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         flushOutbox()
         if isNew {
             if let h = accountHash, !options.childDirected { send(Wire.account(hash: h)) }
-            sendFp(input: nil)
-            runIntegrity { [weak self] in self?.markDirty() }
+            let sid = sid
+            runIntegrity { [weak self] in
+                guard let self, self.session?.sid == sid, self.session?.fpSeq == 0 else {
+                    self?.markDirty()
+                    return
+                }
+                self.sendFp(input: nil)
+            }
             runProbes()
         } else if fpDirty {
             sendFp(input: nil)
