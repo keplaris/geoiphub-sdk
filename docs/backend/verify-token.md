@@ -5,6 +5,8 @@ Beta. The app calls `check("login", nonce)` and sends the token with the request
 
 JWKS: `https://s.geoiphub.com/.well-known/jwks.json`. Algorithm: `EdDSA` (Ed25519) only.
 
+Source of every example: https://github.com/keplaris/geoiphub-sdk/tree/main/docs/backend
+
 Every example does the same checks (full list in `../../protocol/token/TOKEN-SPEC.md` section 3):
 
 1. Signature with a key from the JWKS, `alg` must be `EdDSA`, header `typ` must be `gh-verdict+jwt`.
