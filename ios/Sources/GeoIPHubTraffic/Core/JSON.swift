@@ -168,7 +168,7 @@ enum JSON: Equatable, Sendable {
 }
 
 extension JSON: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral, ExpressibleByBooleanLiteral,
-    ExpressibleByArrayLiteral, ExpressibleByDictionaryLiteral, ExpressibleByFloatLiteral, ExpressibleByNilLiteral {
+    ExpressibleByArrayLiteral, ExpressibleByDictionaryLiteral, ExpressibleByFloatLiteral {
     init(stringLiteral value: String) { self = .string(value) }
     init(integerLiteral value: Int) { self = .int(Int64(value)) }
     init(booleanLiteral value: Bool) { self = .bool(value) }
@@ -179,7 +179,6 @@ extension JSON: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral, Express
         self = .object(o)
     }
     init(floatLiteral value: Double) { self = .double(value) }
-    init(nilLiteral: ()) { self = .null }
 }
 
 struct JSONObject {
