@@ -4,8 +4,8 @@ Status: **beta (0.9.0)**. Outline; the full guide is written in W12.
 
 ## Install
 
-Xcode → File → Add Package Dependencies → `https://github.com/geoiphub/geoiphub-sdk`, version `0.9.0`,
-product `GeoIPHubTraffic`. iOS 14+. No CocoaPods.
+Xcode → File → Add Package Dependencies → `https://github.com/keplaris/geoiphub-sdk`, version `0.9.0`,
+product `GeoIPHubTraffic`. iOS 15+. No CocoaPods.
 
 ## Start
 

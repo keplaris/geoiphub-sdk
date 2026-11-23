@@ -3,21 +3,108 @@ name: ios
 on:
   push:
     branches: [main]
-    paths: ["ios/**", "Package.swift", "protocol/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "Package.swift", "protocol/**", "tools/**", ".github/workflows/ios.yml"]
+    tags: ["*.*.*"]
   pull_request:
-    paths: ["ios/**", "Package.swift", "protocol/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "Package.swift", "protocol/**", "tools/**", ".github/workflows/ios.yml"]
 
 permissions:
   contents: read
 
 jobs:
   package:
-    name: Package resolves, privacy manifest, tests
+    name: SwiftPM resolution, build, privacy manifest
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - run: swift package dump-package > /dev/null
-      - run: test -f ios/Sources/GeoIPHubTraffic/PrivacyInfo.xcprivacy
-      - name: Simulator tests
-        run: xcodebuild test -scheme GeoIPHubTraffic -destination 'platform=iOS Simulator,name=iPhone 16' -quiet
-        continue-on-error: true
+      - run: swift package resolve
+      - name: Privacy manifest generated from the data map
+        run: node tools/validate-protocol.mjs
+      - name: Builds clean in Swift 6 language mode (simulator and device)
+        run: |
+          SIM=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          swift build --triple arm64-apple-ios15.0-simulator --sdk "$SIM" -Xswiftc -swift-version -Xswiftc 6 -Xswiftc -warnings-as-errors
+          xcodebuild build -scheme GeoIPHubTraffic -destination 'generic/platform=iOS' -configuration Release -quiet
+      - name: Consumer resolution from a clean package
+        run: |
+          mkdir -p /tmp/consumer/Sources/Consumer
+          cat > /tmp/consumer/Package.swift <<SWIFT
+          // swift-tools-version:5.9
+          import PackageDescription
+          let package = Package(name: "Consumer", platforms: [.iOS(.v15)],
+            dependencies: [.package(path: "$GITHUB_WORKSPACE")],
+            targets: [.target(name: "Consumer", dependencies: [.product(name: "GeoIPHubTraffic", package: "$(basename $GITHUB_WORKSPACE)")])])
+          SWIFT
+          echo 'import GeoIPHubTraffic; public func ghStart() { GeoIPHub.start(appKey: "ak_test_xxxxxxxxxxxxxxxxxxxxxxxx") }' > /tmp/consumer/Sources/Consumer/C.swift
+          cd /tmp/consumer && swift package resolve && swift package dump-package > /dev/null
+
+  test:
+    name: Unit, contract and live-socket tests on simulators
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ["iPhone", "iPad"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Mock edge
+        run: |
+          node ios/Tests/contract/mock-edge.mjs 8787 > /tmp/edge-ws.log 2>&1 &
+          node ios/Tests/contract/mock-edge.mjs 8788 --no-ws > /tmp/edge-http.log 2>&1 &
+          sleep 1
+      - name: Tests
+        env:
+          TEST_RUNNER_GH_MOCK_EDGE: ws://127.0.0.1:8787
+          TEST_RUNNER_GH_MOCK_EDGE_HTTP_ONLY: ws://127.0.0.1:8788
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -m1 -oE "${{ matrix.device }} [^(]+" | sed 's/ *$//')
+          xcodebuild test -scheme GeoIPHubTraffic -destination "platform=iOS Simulator,name=$DEST" -derivedDataPath .build/dd -quiet
+      - name: Client messages match the schemas; derived values and inline proof match the reference
+        run: node ios/Tests/contract/validate-ios-output.mjs
+      - name: Sample app builds
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -m1 -oE "iPhone [^(]+" | sed 's/ *$//')
+          xcodebuild build -project ios/Sample/GeoIPHubSample.xcodeproj -scheme GeoIPHubSample -destination "platform=iOS Simulator,name=$DEST" -quiet
+
+  size:
+    name: Size per slice (report; budget 500 KB)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ios/scripts/measure-size.sh
+
+  release:
+    name: Tag release (source package, integrity binary target)
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [package, test]
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version matches the tag
+        run: |
+          test "$(cat VERSION)" = "${{ github.ref_name }}"
+          grep -q "sdk = \"${{ github.ref_name }}\"" ios/Sources/GeoIPHubTraffic/Core/Version.swift
+      - name: Wait for the integrity xcframework on this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            gh release view "${{ github.ref_name }}" --json assets -q '.assets[].name' 2>/dev/null | grep -q GeoIPHubIntegrity.xcframework.zip && exit 0
+            sleep 30
+          done
+          echo "integrity xcframework not attached" >&2
+          exit 1
+      - name: Checksum for Package.swift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ github.ref_name }}" -p GeoIPHubIntegrity.xcframework.zip
+          SUM=$(swift package compute-checksum GeoIPHubIntegrity.xcframework.zip)
+          echo "Add to Package.swift on the release commit:"
+          echo ".binaryTarget(name: \"GeoIPHubIntegrity\", url: \"https://github.com/keplaris/geoiphub-sdk/releases/download/${{ github.ref_name }}/GeoIPHubIntegrity.xcframework.zip\", checksum: \"$SUM\")"
