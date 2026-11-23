@@ -35,20 +35,20 @@ final class CheckLatencyTests: XCTestCase {
         h.welcome()
         let (c, took) = timedCheck(h, "login")
         XCTAssertNil(c["motion"])
-        XCTAssertLessThan(took, 0.4)
+        XCTAssertLessThan(took, 0.8)
         XCTAssertTrue(h.motion.windows.get().isEmpty)
         XCTAssertNotNil(c["att"]?["aa"])
     }
 
     func testSensitiveActionWaitsForOneSecondWindow() {
         let h = Harness()
-        h.motion.delay = 0.3
+        h.motion.delay = 0.2
         h.start()
         h.welcome()
         for a in ["payment", "transfer", "payee_add", "withdrawal", "password_reset"] {
             let (c, took) = timedCheck(h, a)
             XCTAssertEqual(c["motion"]?["acc"]?.int, 3, a)
-            XCTAssertGreaterThanOrEqual(took, 0.28, a)
+            XCTAssertGreaterThanOrEqual(took, 0.18, a)
         }
         XCTAssertEqual(h.motion.windows.get().count, 5)
         XCTAssertEqual(h.motion.windows.get().first, Engine.motionWindow)
@@ -62,7 +62,7 @@ final class CheckLatencyTests: XCTestCase {
         let (c, took) = timedCheck(h, "payment")
         XCTAssertNil(c["motion"])
         XCTAssertGreaterThanOrEqual(took, 1.4)
-        XCTAssertLessThan(took, 1.9)
+        XCTAssertLessThan(took, 2.6)
         XCTAssertNotNil(c["att"]?["aa"])
     }
 

@@ -163,7 +163,8 @@ extension Engine {
                 self.sendRequest(p)
             }
             group.notify(queue: q, execute: send)
-            q.asyncAfter(deadline: .now() + cap + 0.05, execute: send)
+            let q = self.q
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + cap + 0.05) { q.async(execute: send) }
         }
     }
 
