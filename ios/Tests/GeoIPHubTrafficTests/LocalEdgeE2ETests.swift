@@ -65,12 +65,16 @@ final class LocalEdgeE2ETests: XCTestCase {
         let log = Locked<[(String, String, Bool)]>([])
         let h = Harness(configure: { h in
             h.platform.identity.bundleId = ProcessInfo.processInfo.environment["GH_E2E_BUNDLE_ID"] ?? "com.geoiphub.e2e"
+            h.platform.identity.debuggable = !key.hasPrefix("ak_test_")
         })
         let real = Dependencies.production()
         var deps = h.engine.deps
         deps.now = { Date() }
+        let host = url.host
         deps.makeTransport = { kind, ep, q, pins in
-            RecordingTransport(inner: real.makeTransport(kind, ep, q, pins), queue: q, failOpen: httpOnly && kind == .webSocket, log: log)
+            let foreign = ep.socket.host != host || ep.batch.host != host
+            if foreign { XCTFail("engine picked an endpoint other than \(s): \(ep.socket)") }
+            return RecordingTransport(inner: real.makeTransport(kind, ep, q, pins), queue: q, failOpen: foreign || (httpOnly && kind == .webSocket), log: log)
         }
         h.engine = Engine(deps: deps)
         h.engine.hub.setQueue(h.callbackQueue)
