@@ -17,3 +17,10 @@ beta uses plain `0.9.x` versions (no pre-release suffix) so every package manage
 - Public SDK API spec for Android, iOS, React Native (with Expo), Flutter, Capacitor, Kotlin Multiplatform
   and Unity.
 - Contract validator, token test vectors and CI skeleton.
+- `poll` message for answers over the HTTPS fallback.
+- `motionOnCheck` option (`sensitive` by default, `always`, `never`): `check()` is fast by default and waits for
+  a 1.0 s motion window (hard cap 1.5 s) only for sensitive actions.
+- Minimum OS: Android API 23, iOS 15.
+- Session data retention follows the plan's history window (7, 30 or 365 days).
+- Flutter: the action enum is `GeoIPHubAction`. Unity: the static class is `GeoIPHubTraffic` in
+  `GeoIPHub.Traffic`. Kotlin Multiplatform: `setLocation` on iOS.
