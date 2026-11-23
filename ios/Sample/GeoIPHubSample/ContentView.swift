@@ -3,11 +3,11 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
-    @Bindable var model: SampleModel
+    @ObservedObject var model: SampleModel
     @State private var account = ""
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 Section("Session") {
                     row("Decision", model.decision.state.rawValue)
@@ -36,7 +36,7 @@ struct ContentView: View {
                 Section("Account and privacy") {
                     TextField("Internal user id", text: $account)
                         .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                        .disableAutocorrection(true)
                     Button("Identify") { GeoIPHub.identify(account.isEmpty ? nil : account) }
                     Toggle("Consent", isOn: Binding(get: { model.consent }, set: { model.setConsent($0) }))
                     SensitiveField(placeholder: "Amount (marked sensitive)")
@@ -56,10 +56,15 @@ struct ContentView: View {
             }
             .navigationTitle("GeoIPHub \(GeoIPHub.version)")
         }
+        .navigationViewStyle(.stack)
     }
 
     private func row(_ k: String, _ v: String) -> some View {
-        LabeledContent(k) { Text(v).foregroundStyle(.secondary).monospaced() }
+        HStack {
+            Text(k)
+            Spacer()
+            Text(v).foregroundColor(.secondary).font(.body.monospaced())
+        }
     }
 }
 

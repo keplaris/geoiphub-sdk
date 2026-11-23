@@ -22,7 +22,7 @@ final class IntegrityBridge: IntegrityRunning, @unchecked Sendable {
             version = nil
             return
         }
-        let vSel = NSSelectorFromString("version")
+        let vSel = NSSelectorFromString("moduleVersion")
         let rSel = NSSelectorFromString("runWithSet:params:")
         guard let meta = object_getClass(c), IntegrityBridge.returnsObject(meta, vSel), IntegrityBridge.returnsObject(meta, rSel),
               let imp = class_getMethodImplementation(meta, vSel) else {

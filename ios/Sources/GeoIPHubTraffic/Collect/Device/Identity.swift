@@ -74,7 +74,7 @@ final class MemoryStore: SecureStore, @unchecked Sendable {
     func accessGroupPrefix() -> String? { nil }
 }
 
-struct InstallIdentity: Equatable, Sendable {
+struct InstallIdentity: Sendable {
     var iid: String
     var created: Bool
     var ageDays: Int

@@ -1,7 +1,7 @@
 import Foundation
 import Network
 
-struct StunResult: Equatable, Sendable {
+struct StunResult: Sendable {
     var own: Bool
     var ok: Bool
     var address: String?
@@ -12,7 +12,7 @@ struct StunResult: Equatable, Sendable {
     var error: String?
 }
 
-struct DnsResult: Equatable, Sendable {
+struct DnsResult: Sendable {
     var ok: Bool
     var ms: Int
 }

@@ -1,7 +1,7 @@
 import CoreMotion
 import Foundation
 
-struct MotionSample: Equatable, Sendable {
+struct MotionSample: Sendable {
     var count: Int
     var ms: Int
     var acc: Int?

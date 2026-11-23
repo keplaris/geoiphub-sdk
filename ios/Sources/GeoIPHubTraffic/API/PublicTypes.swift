@@ -23,6 +23,12 @@ public enum Module: String, Sendable, CaseIterable {
     case hostLocation
 }
 
+public enum MotionOnCheck: String, Sendable, CaseIterable {
+    case sensitive
+    case always
+    case never
+}
+
 public enum Action: String, Sendable {
     case allow
     case block
@@ -219,6 +225,7 @@ public struct GeoIPHubOptions: Sendable {
     public var modules = Modules()
     public var inline: InlineOptions? = nil
     public var checkTimeout: TimeInterval = 2.5
+    public var motionOnCheck: MotionOnCheck = .sensitive
     public var logLevel: LogLevel = .warn
     public var endpoint: URL? = nil
     public var callbackQueue: DispatchQueue = .main

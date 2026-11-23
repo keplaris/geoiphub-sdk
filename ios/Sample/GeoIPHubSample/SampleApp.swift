@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct SampleApp: App {
-    @State private var model = SampleModel()
+    @StateObject private var model = SampleModel()
 
     init() {
         let env = ProcessInfo.processInfo.environment

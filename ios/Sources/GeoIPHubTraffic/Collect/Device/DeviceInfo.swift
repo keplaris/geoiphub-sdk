@@ -1,12 +1,12 @@
 import Foundation
 
-struct DeviceFacts: Equatable, Sendable {
+struct DeviceFacts: Sendable {
     var model: String?
     var os: String
     var osVersion: String
 }
 
-struct ProvisioningInfo: Equatable, Sendable {
+struct ProvisioningInfo: Sendable {
     var present: Bool
     var getTaskAllow: Bool?
     var provisionsAllDevices: Bool

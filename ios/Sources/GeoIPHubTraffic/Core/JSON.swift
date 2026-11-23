@@ -104,9 +104,9 @@ enum JSON: Equatable, Sendable {
         }
     }
 
-    func encoded(sorted: Bool = false) -> String {
+    func encoded() -> String {
         var out = ""
-        write(into: &out, sorted: sorted)
+        write(into: &out)
         return out
     }
 
@@ -114,7 +114,7 @@ enum JSON: Equatable, Sendable {
 
     var byteCount: Int { encoded().utf8.count }
 
-    private func write(into out: inout String, sorted: Bool) {
+    private func write(into out: inout String) {
         switch self {
         case .null: out += "null"
         case .bool(let b): out += b ? "true" : "false"
@@ -130,17 +130,17 @@ enum JSON: Equatable, Sendable {
             out += "["
             for (i, x) in a.enumerated() {
                 if i > 0 { out += "," }
-                x.write(into: &out, sorted: sorted)
+                x.write(into: &out)
             }
             out += "]"
         case .object(let o):
             out += "{"
-            let keys = sorted ? o.keys.sorted() : Array(o.keys)
+            let keys = o.keys.sorted()
             for (i, k) in keys.enumerated() {
                 if i > 0 { out += "," }
                 JSON.writeString(k, into: &out)
                 out += ":"
-                o[k]!.write(into: &out, sorted: sorted)
+                o[k]!.write(into: &out)
             }
             out += "}"
         }

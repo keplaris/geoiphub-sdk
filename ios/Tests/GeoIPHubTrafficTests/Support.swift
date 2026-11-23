@@ -40,7 +40,7 @@ enum Repo {
 
     static func writeContract(_ name: String, schema: String, _ value: JSON) {
         let body: JSON = ["schema": .string(schema), "value": value]
-        try? body.encoded(sorted: true).write(to: contractOut.appendingPathComponent(name + ".json"), atomically: true, encoding: .utf8)
+        try? body.encoded().write(to: contractOut.appendingPathComponent(name + ".json"), atomically: true, encoding: .utf8)
     }
 }
 
@@ -84,9 +84,11 @@ final class FakeTransport: Transport, @unchecked Sendable {
         guard !closed else { return }
         sent.append(contentsOf: messages)
         hub.sent.update { $0.append(contentsOf: messages) }
+        var count = 0
         if let auto = hub.autoReply.get() {
             for m in messages {
                 let replies = auto(m)
+                count += replies.count
                 if !replies.isEmpty {
                     queue.async {
                         guard !self.closed else { return }
@@ -94,6 +96,22 @@ final class FakeTransport: Transport, @unchecked Sendable {
                     }
                 }
             }
+        }
+        if kind == .http && hub.finishBatches.get() {
+            let n = count
+            queue.async {
+                guard !self.closed else { return }
+                self.listener?.transport(self, didFinishBatch: messages, received: n)
+            }
+        }
+    }
+
+    func finish(_ batch: [JSON], replies: [JSON]) {
+        queue.async {
+            guard !self.closed else { return }
+            if !replies.isEmpty { self.listener?.transport(self, didReceive: replies) }
+            guard !self.closed else { return }
+            self.listener?.transport(self, didFinishBatch: batch, received: replies.count)
         }
     }
 
@@ -122,6 +140,7 @@ final class FakeNetwork: @unchecked Sendable {
     let sent = Locked<[JSON]>([])
     let failing = Locked<Set<TransportKind>>([])
     let autoReply = Locked<(@Sendable (JSON) -> [JSON])?>(nil)
+    let finishBatches = Locked(true)
 
     func record(_ t: FakeTransport) { transports.update { $0.append(t) } }
 
@@ -184,10 +203,11 @@ final class FakePlatform: Platform, @unchecked Sendable {
 
 final class FakeAttestor: Attesting, @unchecked Sendable {
     let bindings = Locked<[Data]>([])
+    let prepared = Locked(0)
     var result = AttestationResult(keyId: "bXlrZXlpZGJhc2U2NA==", assertion: "omlzaWduYXR1cmVYRzBF", environment: "production")
     var delay: TimeInterval = 0
 
-    func prepare() {}
+    func prepare() { prepared.update { $0 += 1 } }
 
     func attest(binding: Data, timeout: TimeInterval, completion: @escaping @Sendable (AttestationResult) -> Void) {
         bindings.update { $0.append(binding) }
@@ -202,7 +222,17 @@ final class FakeAttestor: Attesting, @unchecked Sendable {
 
 final class FakeMotion: MotionSampling, @unchecked Sendable {
     var sample: MotionSample? = MotionSample(count: 100, ms: 500, acc: 3, gyr: 2, constant: false)
-    func sample(window: TimeInterval, completion: @escaping @Sendable (MotionSample?) -> Void) { completion(sample) }
+    var delay: TimeInterval = 0
+    let windows = Locked<[TimeInterval]>([])
+    func sample(window: TimeInterval, completion: @escaping @Sendable (MotionSample?) -> Void) {
+        windows.update { $0.append(window) }
+        let s = sample
+        if delay > 0 {
+            DispatchQueue.global().asyncAfter(deadline: .now() + delay) { completion(s) }
+        } else {
+            completion(s)
+        }
+    }
 }
 
 final class FakeIntegrity: IntegrityRunning, @unchecked Sendable {
@@ -351,3 +381,14 @@ final class Harness {
         return nil
     }
 }
+
+protocol ReflectionEquatable: Equatable {}
+extension ReflectionEquatable {
+    public static func == (a: Self, b: Self) -> Bool { String(reflecting: a) == String(reflecting: b) }
+}
+extension ServerMessage: ReflectionEquatable {}
+extension ServerDecision: ReflectionEquatable {}
+extension ServerVerdict: ReflectionEquatable {}
+extension ServerToken: ReflectionEquatable {}
+extension ServerError: ReflectionEquatable {}
+extension StunServer: ReflectionEquatable {}

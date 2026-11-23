@@ -93,7 +93,7 @@ final class SoftwareProofKey: ProofSigning, @unchecked Sendable {
     }
 }
 
-struct InlineToken: Equatable, Sendable {
+struct InlineToken: Sendable {
     var token: String
     var exp: Date
     var iat: Date

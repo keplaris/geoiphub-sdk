@@ -17,6 +17,9 @@ GeoIPHub.start(appKey: "ak_...")   // App init or didFinishLaunching
 
 `await GeoIPHub.check("login", nonce: nonce)`. See `../../spec/platforms/swift.md`.
 
+A check is sent at once. For `payment`, `transfer`, `payee_add`, `withdrawal` and `password_reset` the SDK first
+samples motion for up to 1.5 s; set `options.motionOnCheck` to `.always` or `.never` to change that.
+
 ## Optional
 
 - App Attest: add the App Attest capability in Xcode and your Team ID in the dashboard. DeviceCheck bits

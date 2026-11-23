@@ -1,12 +1,12 @@
 import Foundation
 
-struct StunServer: Equatable, Sendable {
+struct StunServer: Sendable {
     var host: String
     var port: Int
     var own: Bool
 }
 
-struct RemoteConfig: Equatable, Sendable {
+struct RemoteConfig: Sendable {
     var version: Int
     var ttl: TimeInterval
     var enforcement: Mode

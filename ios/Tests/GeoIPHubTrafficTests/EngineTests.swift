@@ -127,7 +127,7 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(c["nonce"]?.string, "srv-req-7f3a9c")
         XCTAssertEqual(c["acct"]?.string, Crypto.accountHash(appKey: testKey, accountId: "user-42"))
         XCTAssertEqual(c["att"]?["aa"]?["asr"]?.string, "omlzaWduYXR1cmVYRzBF")
-        XCTAssertEqual(c["motion"]?["acc"]?.int, 3)
+        XCTAssertNil(c["motion"])
         let expected = Crypto.checkBinding(sid: sampleSid, id: id, action: "login", nonce: "srv-req-7f3a9c", serverNonce: sampleNonce)
         XCTAssertEqual(h.attestor.bindings.get().first, expected)
         XCTAssertEqual(h.net.sent("account").first?["h"]?.string, Crypto.accountHash(appKey: testKey, accountId: "user-42"))

@@ -62,6 +62,9 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
     var probesRunning = false
     var inlineInFlight = false
     var inlineTimer: DispatchWorkItem?
+    var decisionDeadline: Date?
+    var pollInFlight = false
+    var pollTimer: DispatchWorkItem?
 
     init(deps: Dependencies) {
         self.deps = deps
@@ -139,6 +142,7 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         endpoints = Endpoints.make(base: allowEndpoint ? opts.endpoint : nil, appKey: key)
         if integrity == nil { integrity = deps.makeIntegrity() }
         if let app { attestor = deps.makeAttestor(app, deps.defaults) }
+        if modAttest && !killed { attestor?.prepare() }
         setDecision(.pending(mode: effectiveMode))
         if killed {
             failOpenAll(SdkError(code: .disabled, message: "Collection is switched off by remote configuration."))
@@ -225,6 +229,7 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         fpTimer = nil
         inlineTimer?.cancel()
         inlineTimer = nil
+        resetPoll()
     }
 
     func failOpenAll(_ e: SdkError) {
@@ -274,6 +279,7 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         linkGeneration += 1
         welcomed = false
         let kind: TransportKind = preferHTTP ? .http : .webSocket
+        resetPoll()
         let t = deps.makeTransport(kind, endpoints, q, pins)
         t.listener = self
         link = t
@@ -287,6 +293,7 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         }
         link = nil
         welcomed = false
+        resetPoll()
         if idle { idleClosed = true }
         lingerTimer?.cancel()
         lingerTimer = nil
@@ -318,9 +325,11 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         guard transport === link else { return }
         transport.send([helloMessage()], sid: session?.sid)
         if session == nil, decisionTimer == nil {
+            decisionDeadline = now.addingTimeInterval(deps.decisionWait)
             let t = DispatchWorkItem { [weak self] in
                 guard let self else { return }
                 self.decisionTimer = nil
+                self.decisionDeadline = nil
                 if self.decisionSnap.get().state == .pending {
                     self.setDecision(.failedOpen(SdkError(code: .timeout, message: "No session decision in time."), mode: self.effectiveMode))
                     self.scheduleLinger()
@@ -344,6 +353,7 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
         let hadWelcome = welcomed
         link = nil
         welcomed = false
+        resetPoll()
         lingerTimer?.cancel()
         lingerTimer = nil
         guard active else { return }
@@ -505,9 +515,11 @@ final class Engine: TransportListener, PlatformSink, @unchecked Sendable {
     }
 
     func onDecision(_ d: ServerDecision) {
-        session?.decided = true
         decisionTimer?.cancel()
         decisionTimer = nil
+        decisionDeadline = nil
+        if session?.decided == true && !decisionSnap.get().failOpen && decisionSnap.get().state != .pending { return }
+        session?.decided = true
         if let m = d.mode {
             serverMode = m
         } else if d.applied == .block {

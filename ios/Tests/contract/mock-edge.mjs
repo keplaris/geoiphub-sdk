@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 const port = Number(process.argv[2] || 8787);
 const noWs = process.argv.includes("--no-ws");
+const httpDelay = 150;
 const log = [];
 const token = (typ) => {
   const b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -30,6 +31,9 @@ function answer(m, state) {
     case "check":
       if (m.action === "test_block") out.push({ t: "verdict", id: m.id, a: "block", da: "block", m: "enforce", v: "block", s: 91, sr: "high", ag: "none", token: token("gh-verdict+jwt"), exp: Math.floor(now / 1000) + 120 });
       else if (m.action !== "test_timeout") out.push({ t: "verdict", id: m.id, a: "allow", da: "allow", m: "enforce", v: "allow", s: 5, sr: "none", ag: "none", token: token("gh-verdict+jwt"), exp: Math.floor(now / 1000) + 120 });
+      break;
+    case "poll":
+      if (state.decided) out.push({ t: "decision", a: "allow", da: "allow", m: "enforce", v: "allow" });
       break;
     case "link":
       out.push({ t: "link", id: m.id, token: token("gh-link+jwt"), exp: Math.floor(now / 1000) + 60 });
@@ -60,15 +64,38 @@ const server = createServer((req, res) => {
       const b = JSON.parse(body);
       server.httpStates ||= new Map();
       const key = b.sid || "new:" + randomUUID();
-      const state = server.httpStates.get(key) || {};
+      const state = server.httpStates.get(key) || { held: new Map() };
       const msgs = [];
+      let poll = null;
       for (const m of b.msgs) {
         log.push({ via: "http", m });
-        msgs.push(...answer(m, state));
+        if (m.t === "poll") { poll = m; continue; }
+        for (const r of answer(m, state)) {
+          if (r.t === "decision") state.decision = { r, at: Date.now() + httpDelay };
+          else if (r.id) state.held.set(r.id, { r, at: Date.now() + httpDelay });
+          else msgs.push(r);
+        }
       }
       if (state.sid) server.httpStates.set(state.sid, state);
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ msgs }));
+      const reply = () => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ msgs }));
+      };
+      if (!poll) return reply();
+      const ids = poll.ids || [];
+      const until = Date.now() + Math.min(2000, poll.w || 0);
+      const ready = (x) => x && x.at <= Date.now();
+      const tick = () => {
+        const done = ready(state.decision) && ids.every((id) => ready(state.held.get(id)));
+        if (!done && Date.now() < until) return setTimeout(tick, 20);
+        if (ready(state.decision)) msgs.push(state.decision.r);
+        for (const id of ids) {
+          const h = state.held.get(id);
+          if (ready(h)) { msgs.push(h.r); state.held.delete(id); }
+        }
+        reply();
+      };
+      tick();
     });
     return;
   }

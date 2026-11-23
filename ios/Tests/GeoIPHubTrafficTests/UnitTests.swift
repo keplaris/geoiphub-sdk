@@ -4,13 +4,13 @@ import XCTest
 @testable import GeoIPHubTraffic
 
 enum FakeModules {
-    static func make(_ name: String, version: String?, delay: TimeInterval = 0, output: String) {
+    static func make(_ name: String, version: String?, selector: String = "moduleVersion", delay: TimeInterval = 0, output: String) {
         guard NSClassFromString(name) == nil, let cls = objc_allocateClassPair(NSObject.self, name, 0) else { return }
         objc_registerClassPair(cls)
         let meta: AnyClass = object_getClass(cls)!
         if let version {
             let v: @convention(block) (AnyObject) -> NSString = { _ in version as NSString }
-            class_replaceMethod(meta, NSSelectorFromString("version"), imp_implementationWithBlock(v), "@@:")
+            class_replaceMethod(meta, NSSelectorFromString(selector), imp_implementationWithBlock(v), "@@:")
         }
         let r: @convention(block) (AnyObject, NSString, NSString) -> NSString = { _, set, _ in
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
@@ -25,6 +25,14 @@ enum FakeModules {
         make("GHIntegrityOldModule", version: "0.8.0", output: "{}")
         make("GHIntegritySlowModule", version: "0.9.0", delay: 0.5, output: "{\"v\":\"0.9.0\",\"set\":\"i1\"}")
         make("GHIntegrityNoVersion", version: nil, output: "{}")
+        make("GHIntegrityLegacyVersion", version: "0.9.0", selector: "version", output: "{}")
+        if NSClassFromString("GHIntegrityIntVersion") == nil, let cls = objc_allocateClassPair(NSObject.self, "GHIntegrityIntVersion", 0) {
+            objc_registerClassPair(cls)
+            let n: @convention(block) (AnyObject) -> Int = { _ in 9 }
+            class_addMethod(object_getClass(cls)!, NSSelectorFromString("moduleVersion"), imp_implementationWithBlock(n), "q@:")
+            let r: @convention(block) (AnyObject, NSString, NSString) -> NSString = { _, _, _ in "{}" }
+            class_addMethod(object_getClass(cls)!, NSSelectorFromString("runWithSet:params:"), imp_implementationWithBlock(r), "@@:@@")
+        }
     }
 }
 
@@ -114,6 +122,8 @@ final class UnitTests: XCTestCase {
         XCTAssertNil(IntegrityBridge(className: "GHIntegrityMissing").version)
         XCTAssertNil(IntegrityBridge(className: "GHIntegrityNoVersion").version)
         XCTAssertNil(IntegrityBridge(className: "GHIntegrityOldModule").version)
+        XCTAssertNil(IntegrityBridge(className: "GHIntegrityLegacyVersion").version)
+        XCTAssertNil(IntegrityBridge(className: "GHIntegrityIntVersion").version)
         let b = IntegrityBridge(className: "GHIntegrityTestModule")
         XCTAssertEqual(b.version, "0.9.4")
         let exp = expectation(description: "run")
