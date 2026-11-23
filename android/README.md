@@ -1,7 +1,22 @@
-# Android SDK (placeholder)
+# Android SDK
 
-Owner: Android workstream (W7). Build against `../spec/SDK-API.md`, `../spec/platforms/kotlin.md` and
-`../protocol/`. Status: empty, to be built for 0.9.0.
+Status: **beta, 0.9.0**. Built against `../spec/SDK-API.md`, `../spec/platforms/kotlin.md` and `../protocol/`.
+Artifact `com.geoiphub:traffic-android:0.9.0`, source https://github.com/keplaris/geoiphub-sdk.
+
+## Build and test
+
+JDK 17 and the Android SDK (platform 36) are needed. The Gradle wrapper is committed.
+
+```bash
+./gradlew :traffic:testDebugUnitTest            # JVM unit and contract tests
+node tools/validate-produced.mjs                # produced messages against ../protocol/schemas
+./gradlew :traffic:assembleRelease :traffic:sizeReport
+./gradlew :sample:assembleDebug                 # sample app
+./gradlew :traffic:connectedDebugAndroidTest    # device or emulator tests (CI runs API 26, 30, 34)
+```
+
+With the closed integrity module checked out next to this repository, add
+`-Pgeoiphub.integrityDir=../../geoiphub-sdk-integrity/android` to build the sample with it.
 
 ## Gradle project layout
 
@@ -10,8 +25,10 @@ android/
   settings.gradle.kts, build.gradle.kts, gradle/libs.versions.toml, gradlew (wrapper committed)
   traffic/            open library, artifact com.geoiphub:traffic-android, Apache-2.0
   sample/             sample app (start, check, token shown, inline OkHttp call)
-  attack-simulator/   app that toggles proxy, VPN, mock location, overlay, automation to see reasons fire
+  tools/              validate-produced.mjs (contract check of the messages the unit tests write)
 ```
+
+The attack simulator app is planned and not in 0.9.0.
 
 ## Packages inside `traffic/`
 
@@ -42,11 +59,13 @@ Lives in the private repository `geoiphub-sdk-integrity` (sibling folder), publi
 
 ## Rules
 
+- The optional remote-access query list is in `traffic/remote-access-queries.xml`; a host that turns on
+  `remoteAccessQuery` copies its `<queries>` block into its own manifest.
 - minSdk 23, compileSdk 36, Java 8 bytecode, explicit API mode, no kotlinx-coroutines, no reflection on
   other apps, no `QUERY_ALL_PACKAGES`, no `READ_PHONE_STATE`.
 - Manifest: only the permissions in `../spec/SDK-API.md` section 11.
 - Consumer R8 rules in the AAR. Size ≤ 150 KB after R8 (CI checks).
-- Contract tests: copy `../protocol/samples` into test resources in the Gradle build; parse every server
-  sample; validate produced client messages against the schemas (run `node ../tools/validate-protocol.mjs`
-  style checks via a small JVM JSON Schema validator, test scope only).
-- Unit tests with Robolectric; instrumented tests on API 23, 30, 35 emulators in CI only.
+- Contract tests: unit tests read `../protocol/samples` in place, parse every server sample, and write the
+  client messages the SDK produces to `traffic/build/contract/<group>/`; `tools/validate-produced.mjs`
+  validates them with the repository's own schema validator (`../tools/lib/schema.mjs`).
+- JVM unit tests (no Robolectric needed: the engine runs against a fake platform and a manual clock); instrumented tests on API 26, 30, 34 emulators in CI only.
