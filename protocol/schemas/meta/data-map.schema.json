@@ -27,7 +27,7 @@
           "default": { "enum": ["on", "off"] },
           "permission": { "type": "string" },
           "form": { "enum": ["raw", "random", "hashed", "bucketed", "boolean", "count", "opaque"] },
-          "retention": { "enum": ["session-30d", "device-12m"] },
+          "retention": { "enum": ["session-history", "device-12m"] },
           "child_mode": { "type": "boolean" },
           "source": { "enum": ["sdk", "edge", "sensor"] },
           "play_data_safety": { "type": ["string", "null"] },
