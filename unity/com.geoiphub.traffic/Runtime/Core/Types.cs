@@ -53,6 +53,7 @@ namespace GeoIPHub.Traffic
         public Modules Modules { get; set; } = new Modules();
         public InlineOptions Inline { get; set; }
         public int CheckTimeoutMs { get; set; } = 2500;
+        public MotionOnCheck MotionOnCheck { get; set; } = MotionOnCheck.Sensitive;
         public LogLevel LogLevel { get; set; } = LogLevel.Warn;
         public long? PlayCloudProjectNumber { get; set; }
         public string Endpoint { get; set; }

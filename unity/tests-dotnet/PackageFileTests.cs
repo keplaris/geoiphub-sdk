@@ -28,16 +28,16 @@ namespace GeoIPHub.Traffic.Tests
         {
             var manifest = Json.ParseObject(Read("package.json"));
             Assert.AreEqual("com.geoiphub.traffic", manifest["name"]);
-            Assert.AreEqual(GeoIPHub.Version, manifest["version"]);
+            Assert.AreEqual(GeoIPHubTraffic.Version, manifest["version"]);
             Assert.AreEqual("2022.3", manifest["unity"]);
         }
 
         [Test]
         public void NativePinsMatchTheCode()
         {
-            StringAssert.Contains("spec=\"com.geoiphub:traffic-android:" + GeoIPHub.Version + "\"", Read("Editor/GeoIPHubTrafficDependencies.xml"));
-            Assert.AreEqual("com.geoiphub:traffic-android:" + GeoIPHub.Version, EditorTools.AndroidGradle.Coordinate);
-            Assert.AreEqual(GeoIPHub.Version, EditorTools.XcodeSwiftPackage.PackageVersion);
+            StringAssert.Contains("spec=\"com.geoiphub:traffic-android:" + GeoIPHubTraffic.Version + "\"", Read("Editor/GeoIPHubTrafficDependencies.xml"));
+            Assert.AreEqual("com.geoiphub:traffic-android:" + GeoIPHubTraffic.Version, EditorTools.AndroidGradle.Coordinate);
+            Assert.AreEqual(GeoIPHubTraffic.Version, EditorTools.XcodeSwiftPackage.PackageVersion);
         }
 
         [Test]

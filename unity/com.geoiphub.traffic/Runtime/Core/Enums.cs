@@ -4,6 +4,8 @@ namespace GeoIPHub.Traffic
 
     public enum LogLevel { None, Error, Warn, Info, Debug }
 
+    public enum MotionOnCheck { Sensitive, Always, Never }
+
     public enum Action { Allow, Block }
 
     public enum DecisionState { Pending, Allow, Block }
@@ -62,6 +64,8 @@ namespace GeoIPHub.Traffic
 
         static readonly string[] LogLevelNames = { "none", "error", "warn", "info", "debug" };
 
+        static readonly string[] MotionOnCheckNames = { "sensitive", "always", "never" };
+
         public static string Of(Module module)
         {
             int i = (int)module;
@@ -78,6 +82,12 @@ namespace GeoIPHub.Traffic
         {
             int i = (int)level;
             return i >= 0 && i < LogLevelNames.Length ? LogLevelNames[i] : "warn";
+        }
+
+        public static string Of(MotionOnCheck motionOnCheck)
+        {
+            int i = (int)motionOnCheck;
+            return i >= 0 && i < MotionOnCheckNames.Length ? MotionOnCheckNames[i] : "sensitive";
         }
 
         public static string Of(Collection collection)

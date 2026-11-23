@@ -8,13 +8,13 @@ namespace GeoIPHub.Traffic.Tests
         [SetUp]
         public void SetUp()
         {
-            GeoIPHub.InstallForTests(new UnsupportedBridge(), new ImmediateDispatcher());
+            GeoIPHubTraffic.InstallForTests(new UnsupportedBridge(), new ImmediateDispatcher());
         }
 
         [TearDown]
         public void TearDown()
         {
-            GeoIPHub.InstallForTests(null, null);
+            GeoIPHubTraffic.InstallForTests(null, null);
         }
 
         [Test]
@@ -22,22 +22,22 @@ namespace GeoIPHub.Traffic.Tests
         {
             Assert.DoesNotThrow(() =>
             {
-                GeoIPHub.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
-                GeoIPHub.Identify("user-42");
-                GeoIPHub.SetConsent(true);
-                GeoIPHub.SetModuleEnabled(Module.Motion, false);
-                GeoIPHub.SetLocation(new HostLocation(1, 2));
-                GeoIPHub.ShowBlockScreen();
-                GeoIPHub.Stop();
+                GeoIPHubTraffic.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
+                GeoIPHubTraffic.Identify("user-42");
+                GeoIPHubTraffic.SetConsent(true);
+                GeoIPHubTraffic.SetModuleEnabled(Module.Motion, false);
+                GeoIPHubTraffic.SetLocation(new HostLocation(1, 2));
+                GeoIPHubTraffic.ShowBlockScreen();
+                GeoIPHubTraffic.Stop();
             });
-            Assert.IsNull(GeoIPHub.SessionId);
-            Assert.AreEqual(0, GeoIPHub.Headers("https://api.example.com/", "GET").Count);
+            Assert.IsNull(GeoIPHubTraffic.SessionId);
+            Assert.AreEqual(0, GeoIPHubTraffic.Headers("https://api.example.com/", "GET").Count);
         }
 
         [Test]
         public void CheckReturnsAllowWithUnsupportedPlatform()
         {
-            Task<CheckResult> task = GeoIPHub.CheckAsync("login");
+            Task<CheckResult> task = GeoIPHubTraffic.CheckAsync("login");
             Assert.IsTrue(task.IsCompleted);
             CheckResult r = task.Result;
             Assert.AreEqual(Action.Allow, r.Action);
@@ -50,7 +50,7 @@ namespace GeoIPHub.Traffic.Tests
         [Test]
         public void DecisionIsAllowWithUnsupportedPlatform()
         {
-            Decision d = GeoIPHub.Decision;
+            Decision d = GeoIPHubTraffic.Decision;
             Assert.AreEqual(DecisionState.Allow, d.State);
             Assert.IsTrue(d.FailOpen);
             Assert.AreEqual(ErrorCode.UnsupportedPlatform, d.Error.Code);
@@ -59,7 +59,7 @@ namespace GeoIPHub.Traffic.Tests
         [Test]
         public void LinkTokenIsNull()
         {
-            Task<string> task = GeoIPHub.LinkTokenAsync();
+            Task<string> task = GeoIPHubTraffic.LinkTokenAsync();
             Assert.IsTrue(task.IsCompleted);
             Assert.IsNull(task.Result);
         }
@@ -67,8 +67,8 @@ namespace GeoIPHub.Traffic.Tests
         [Test]
         public void WithoutAPlatformTheDefaultIsUnsupported()
         {
-            GeoIPHub.InstallForTests(null, null);
-            CheckResult r = GeoIPHub.CheckAsync("login").Result;
+            GeoIPHubTraffic.InstallForTests(null, null);
+            CheckResult r = GeoIPHubTraffic.CheckAsync("login").Result;
             Assert.AreEqual(ErrorCode.UnsupportedPlatform, r.Error.Code);
         }
     }

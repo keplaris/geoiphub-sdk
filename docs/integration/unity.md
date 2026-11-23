@@ -11,8 +11,8 @@ Package Manager → Add package from git URL →
 ## Start and check
 
 ```csharp
-GeoIPHub.Start("ak_...");
-var r = await GeoIPHub.CheckAsync("payment", nonce);
+GeoIPHubTraffic.Start("ak_...");
+var r = await GeoIPHubTraffic.CheckAsync("payment", nonce);
 ```
 
 API: `../../spec/platforms/unity.md`. In the editor every call returns `Allow` with `UnsupportedPlatform`.

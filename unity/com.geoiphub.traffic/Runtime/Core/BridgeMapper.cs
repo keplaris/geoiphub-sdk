@@ -31,6 +31,7 @@ namespace GeoIPHub.Traffic
                     }
                 },
                 { "checkTimeoutMs", (long)o.CheckTimeoutMs },
+                { "motionOnCheck", Wire.Of(o.MotionOnCheck) },
                 { "logLevel", Wire.Of(o.LogLevel) }
             };
             if (o.BlockScreenText != null)

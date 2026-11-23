@@ -49,8 +49,8 @@ The package is also published on OpenUPM as `com.geoiphub.traffic`.
 
 ## Use it
 
-`GeoIPHub` is a static class in the `GeoIPHub.Traffic` namespace. Because the namespace starts with the same word,
-write the `using` inside your own namespace (or use an alias) so that `GeoIPHub` means the class:
+`GeoIPHubTraffic` is a static class in the `GeoIPHub.Traffic` namespace. Add `using GeoIPHub.Traffic;` and call
+it directly:
 
 ```csharp
 namespace MyGame
@@ -61,7 +61,7 @@ namespace MyGame
     {
         void Awake()
         {
-            GeoIPHub.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx", new GeoIPHubOptions
+            GeoIPHubTraffic.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx", new GeoIPHubOptions
             {
                 Inline = new InlineOptions("api.example.com")
             });
@@ -69,8 +69,6 @@ namespace MyGame
     }
 }
 ```
-
-Scripts in the global namespace can use an alias: `using GH = GeoIPHub.Traffic.GeoIPHub;` and then `GH.Start(...)`.
 
 Call `Start` once, as early as possible (for example in `Awake` of the first scene). It returns at once.
 
@@ -80,13 +78,13 @@ Call `Start` once, as early as possible (for example in `Awake` of the first sce
 async void OnBuyPressed()
 {
     var nonce = await Api.PurchaseNonce();
-    var r = await GeoIPHub.CheckAsync("payment", nonce);
+    var r = await GeoIPHubTraffic.CheckAsync("payment", nonce);
     if (r.Action == Action.Block) { ShowBlocked(); return; }
     await Api.Purchase(r.Token);
 }
 ```
 
-Callback style: `GeoIPHub.Check("login", r => { ... }, nonce)`. Tasks and callbacks always complete with a value and
+Callback style: `GeoIPHubTraffic.Check("login", r => { ... }, nonce)`. Tasks and callbacks always complete with a value and
 never throw. On any failure the result is `Allow` with `FailOpen = true` and `Error` set. Send `r.Token` to your
 backend and verify it there (`../docs/backend/verify-token.md`).
 
@@ -95,12 +93,12 @@ backend and verify it there (`../docs/backend/verify-token.md`).
 ### Session decision and events
 
 ```csharp
-Decision d = GeoIPHub.Decision;
-GeoIPHub.DecisionChanged += d => Debug.Log(d.State);
-GeoIPHub.Blocked += d => SceneManager.LoadScene("Blocked");
-GeoIPHub.SessionStarted += id => Debug.Log(id);
-GeoIPHub.CheckCompleted += r => Debug.Log(r.Verdict);
-GeoIPHub.Error += e => Debug.LogWarning(e);
+Decision d = GeoIPHubTraffic.Decision;
+GeoIPHubTraffic.DecisionChanged += d => Debug.Log(d.State);
+GeoIPHubTraffic.Blocked += d => SceneManager.LoadScene("Blocked");
+GeoIPHubTraffic.SessionStarted += id => Debug.Log(id);
+GeoIPHubTraffic.CheckCompleted += r => Debug.Log(r.Verdict);
+GeoIPHubTraffic.Error += e => Debug.LogWarning(e);
 ```
 
 Events, callbacks and task results run on the Unity main thread. A `DecisionChanged` handler added after `Start`
@@ -113,7 +111,7 @@ dictionary when the host is not listed or no token is ready yet:
 
 ```csharp
 var request = UnityWebRequest.PostWwwForm(url, "");
-foreach (var h in GeoIPHub.Headers(url, "POST")) request.SetRequestHeader(h.Key, h.Value);
+foreach (var h in GeoIPHubTraffic.Headers(url, "POST")) request.SetRequestHeader(h.Key, h.Value);
 ```
 
 ### Accounts, privacy and other calls
@@ -130,8 +128,8 @@ foreach (var h in GeoIPHub.Headers(url, "POST")) request.SetRequestHeader(h.Key,
 | `Stop()` | Ends the session and removes the block screen |
 
 Options (`GeoIPHubOptions`): `Collection`, `ConsentRequired`, `ChildDirected`, `MonitorOnly`, `BlockScreen`,
-`BlockScreenText`, `Modules`, `Inline`, `CheckTimeoutMs`, `LogLevel`, `PlayCloudProjectNumber` (Android),
-`Endpoint`. Defaults and meaning: `../spec/SDK-API.md` section 3.
+`BlockScreenText`, `Modules`, `Inline`, `CheckTimeoutMs`, `MotionOnCheck` (`Sensitive` default, `Always`, `Never`),
+`LogLevel`, `PlayCloudProjectNumber` (Android), `Endpoint`. Defaults and meaning: `../spec/SDK-API.md` section 3.
 
 ## Test keys
 
