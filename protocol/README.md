@@ -50,6 +50,13 @@ node tools/validate-protocol.mjs
   background, or after a check completes in strict mode. A check reopens it.
 - Switching to HTTP mid-session keeps the `sid`: the first batch carries `sid` and repeats `hello` with
   `hello.sid`.
+- On HTTP the edge can only answer inside a batch response. An answer that is not ready when the response
+  goes out is delivered by `poll`: the SDK sends a batch with one `poll` (open request ids in `ids`, wait in
+  `w`, at most 2,000 ms) and the edge holds the request until the decision and every listed answer are ready,
+  or until `w` ends, then answers with what it has. Ids not ready yet are left out. One poll in flight at a
+  time, at least 250 ms between polls whose response was empty, and no polling once nothing is open or the
+  request timeout (`cfg.limits.check_timeout_ms`) has passed. The `decision` may be repeated; the SDK keeps
+  the first one per `sid`.
 
 ## 3. Messages
 
@@ -66,6 +73,7 @@ Client to edge (`schemas/client/`):
 | `check` | `check(action)` | `verdict` or `err` with the same `id` |
 | `link` | `linkToken()` | `link` or `err` with the same `id` |
 | `inline` | Inline mode on, and at 80% of the token lifetime | `inline` or `err` with the same `id` |
+| `poll` | HTTPS fallback only: a batch response had no decision, or a `check`, `link` or `inline` is still open | `decision` (when made) and every ready answer for `poll.ids`, in the same batch response |
 
 Edge to client (`schemas/server/`):
 

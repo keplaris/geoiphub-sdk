@@ -13,6 +13,7 @@
     { "$ref": "account.schema.json" },
     { "$ref": "check.schema.json" },
     { "$ref": "link.schema.json" },
-    { "$ref": "inline.schema.json" }
+    { "$ref": "inline.schema.json" },
+    { "$ref": "poll.schema.json" }
   ]
 }

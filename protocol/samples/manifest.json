@@ -65,6 +65,12 @@
     "schema": "client/message.schema.json",
     "also": []
   },
+  "client/poll": {
+    "schema": "client/poll.schema.json",
+    "also": [
+      "client/message.schema.json"
+    ]
+  },
   "client/pong": {
     "schema": "client/pong.schema.json",
     "also": [

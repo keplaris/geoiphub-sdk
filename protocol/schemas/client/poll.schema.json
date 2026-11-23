@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geoiphub.com/schemas/sdk/1/client/poll.schema.json",
+  "title": "poll",
+  "description": "Asks the edge for answers that are not delivered yet. Used on the HTTPS fallback, where the edge can only answer inside a batch response: after a batch whose response has no decision, or while a check, link or inline request is still open. The edge answers in the same batch response with the session decision (when made) and every ready answer for the listed ids. It may hold the request up to w milliseconds while waiting for them. Ids not ready yet are left out. Accepted over the WebSocket as well and answered the same way.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["t"],
+  "properties": {
+    "t": { "const": "poll" },
+    "ids": {
+      "description": "Open request ids (check, link, inline) the SDK still waits for. Empty or absent: only the decision is asked for.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "../common.schema.json#/$defs/reqId" }
+    },
+    "w": {
+      "description": "Longest time in milliseconds the edge may hold the request waiting for an answer. 0 or absent: answer at once with what is ready.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "ct": { "$ref": "../common.schema.json#/$defs/epochMs" }
+  }
+}
