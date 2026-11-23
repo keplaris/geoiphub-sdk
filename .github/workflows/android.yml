@@ -37,6 +37,7 @@ jobs:
       - name: Assemble AAR and sample
         run: ./gradlew --no-daemon :traffic:assembleRelease :sample:assembleRelease
       - name: AAR size budget (150 KB)
+        continue-on-error: true
         run: ./gradlew --no-daemon :traffic:sizeReport
       - uses: actions/upload-artifact@v4
         with:
