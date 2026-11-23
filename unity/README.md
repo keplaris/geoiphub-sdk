@@ -1,7 +1,7 @@
 # GeoIPHub Traffic for Unity
 
 Status: **beta (0.9.0)**. Package `com.geoiphub.traffic` 0.9.0, Unity 2022.3 LTS or later, Android (API 23+) and
-iOS (14+). The package forwards every call to the native GeoIPHub SDKs and adds no logic of its own. In the
+iOS (15+). The package forwards every call to the native GeoIPHub SDKs and adds no logic of its own. In the
 editor and on standalone platforms every call is a no-op and checks return `Allow` with `UnsupportedPlatform`.
 
 API reference: `../spec/platforms/unity.md`. Shared concepts: `../spec/SDK-API.md`.
@@ -38,6 +38,8 @@ The package is also published on OpenUPM as `com.geoiphub.traffic`.
 
 ### iOS
 
+- Player Settings > iOS > Other Settings: **Target minimum iOS Version 15.0** or higher. The build stops
+  with a clear message otherwise.
 - A post-build step adds the `GeoIPHubTraffic` Swift package (`https://github.com/keplaris/geoiphub-sdk.git`, exact
   version 0.9.0) to the `UnityFramework` target of the generated Xcode project. Xcode resolves it on the first
   build. If the step cannot edit the project it logs an error; then add the package in Xcode by hand

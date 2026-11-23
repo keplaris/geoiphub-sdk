@@ -10,6 +10,7 @@ namespace GeoIPHub.Traffic.EditorTools
         internal const string PackageVersion = GeoIPHub.Version;
         internal const string Product = "GeoIPHubTraffic";
         internal const int MinimumObjectVersion = 54;
+        internal static readonly System.Version MinimumIos = new System.Version(15, 0);
 
         internal static string AddPackage(string project, string projectGuid, string targetGuid, string frameworksPhaseGuid, Func<string> newGuid)
         {

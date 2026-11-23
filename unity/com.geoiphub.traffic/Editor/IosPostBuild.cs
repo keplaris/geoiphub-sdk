@@ -2,12 +2,30 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEditor.Callbacks;
 using UnityEditor.iOS.Xcode;
 using UnityEngine;
 
 namespace GeoIPHub.Traffic.EditorTools
 {
+    internal sealed class IosPreBuild : IPreprocessBuildWithReport
+    {
+        public int callbackOrder { get { return 100; } }
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if (report.summary.platform != BuildTarget.iOS) return;
+            Version target;
+            if (Version.TryParse(PlayerSettings.iOS.targetOSVersionString, out target) && target < XcodeSwiftPackage.MinimumIos)
+            {
+                throw new BuildFailedException("GeoIPHub Traffic needs iOS " + XcodeSwiftPackage.MinimumIos
+                    + " or later (Player Settings > iOS > Other Settings > Target minimum iOS Version).");
+            }
+        }
+    }
+
     internal static class IosPostBuild
     {
         [PostProcessBuild(100)]
