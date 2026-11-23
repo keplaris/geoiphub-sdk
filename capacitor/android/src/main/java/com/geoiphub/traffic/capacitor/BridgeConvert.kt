@@ -14,6 +14,7 @@ import com.geoiphub.traffic.InlineOptions
 import com.geoiphub.traffic.LogLevel
 import com.geoiphub.traffic.Module
 import com.geoiphub.traffic.Modules
+import com.geoiphub.traffic.MotionOnCheck
 import com.geoiphub.traffic.SdkError
 import org.json.JSONObject
 
@@ -36,6 +37,7 @@ internal object BridgeConvert {
                 InlineOptions((0 until a.length()).mapNotNull { i -> a.optString(i).takeIf { it.isNotEmpty() } })
             },
             checkTimeoutMs = if (o.isNull("checkTimeoutMs")) d.checkTimeoutMs else o.optLong("checkTimeoutMs", d.checkTimeoutMs),
+            motionOnCheck = MotionOnCheck.values().firstOrNull { it.name.lowercase() == o.optString("motionOnCheck") } ?: d.motionOnCheck,
             logLevel = LogLevel.values().firstOrNull { it.name.lowercase() == o.optString("logLevel") } ?: d.logLevel,
             playCloudProjectNumber = if (o.isNull("playCloudProjectNumber")) null else o.optLong("playCloudProjectNumber"),
             endpoint = if (o.isNull("endpoint")) null else o.optString("endpoint").takeIf { it.isNotEmpty() },
