@@ -1,0 +1,81 @@
+{
+  "name": "@geoiphub/traffic-react-native",
+  "version": "0.9.0",
+  "description": "GeoIPHub app SDK for React Native and Expo: device facts, signed verdicts and session decisions over the native Android and iOS SDKs. Public beta.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/keplaris/geoiphub-sdk/tree/main/react-native",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keplaris/geoiphub-sdk.git",
+    "directory": "react-native"
+  },
+  "bugs": "https://github.com/keplaris/geoiphub-sdk/issues",
+  "author": "GeoIPHub",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "lib",
+    "android/build.gradle",
+    "android/src",
+    "ios",
+    "plugin/build",
+    "plugin/remote-access-queries.json",
+    "app.plugin.js",
+    "GeoIPHubTrafficReactNative.podspec",
+    "react-native.config.js",
+    "!src/__tests__",
+    "!**/__tests__",
+    "!android/build",
+    "!ios/build"
+  ],
+  "keywords": [
+    "react-native",
+    "expo",
+    "fraud",
+    "bot-detection",
+    "device-intelligence",
+    "geoiphub"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc -p plugin/tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc -p plugin/tsconfig.json --noEmit",
+    "test": "jest",
+    "vendor:ios": "node scripts/vendor-ios.mjs",
+    "prepack": "node scripts/vendor-ios.mjs && npm run build"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": ">=0.74.0"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@expo/config-plugins": "^9.0.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^26.6.6",
+    "@types/react": "^18.3.12",
+    "jest": "^29.7.0",
+    "react": "18.3.1",
+    "react-native": "0.76.9",
+    "ts-jest": "^29.2.5",
+    "typescript": "~5.6.3"
+  },
+  "codegenConfig": {
+    "name": "RNGeoIPHubSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.geoiphub.traffic.reactnative"
+    }
+  },
+  "geoiphub": {
+    "nativeAndroid": "com.geoiphub:traffic-android:0.9.0",
+    "nativeIos": "0.9.0"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "@geoiphub/traffic-capacitor",
+  "version": "0.9.0",
+  "description": "GeoIPHub Traffic Analyzer app SDK for Capacitor and Ionic (beta).",
+  "license": "Apache-2.0",
+  "author": "GeoIPHub",
+  "homepage": "https://github.com/keplaris/geoiphub-sdk/tree/main/capacitor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keplaris/geoiphub-sdk.git",
+    "directory": "capacitor"
+  },
+  "bugs": {
+    "url": "https://github.com/keplaris/geoiphub-sdk/issues"
+  },
+  "keywords": [
+    "capacitor",
+    "plugin",
+    "native",
+    "ionic",
+    "geoiphub",
+    "fraud",
+    "bot"
+  ],
+  "main": "dist/esm/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist/",
+    "android/build.gradle",
+    "android/consumer-rules.pro",
+    "android/src/main/",
+    "ios/Sources/",
+    "ios/Vendor/",
+    "Package.swift",
+    "GeoiphubTrafficCapacitor.podspec"
+  ],
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  },
+  "scripts": {
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "vendor:ios": "node scripts/vendor-ios.mjs",
+    "prepack": "npm run build && npm run vendor:ios"
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/core": "^6.2.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

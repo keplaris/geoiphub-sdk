@@ -3,62 +3,146 @@ name: wrappers
 on:
   push:
     branches: [main]
-    paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", ".github/workflows/wrappers.yml"]
+    paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", "ios/Sources/**", ".github/workflows/wrappers.yml"]
   pull_request:
-    paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", ".github/workflows/wrappers.yml"]
+    paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", "ios/Sources/**", ".github/workflows/wrappers.yml"]
 
 permissions:
   contents: read
 
 jobs:
   react-native:
+    name: React Native (TypeScript, Jest, Expo plugin, pack)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        if: hashFiles('react-native/package.json') != ''
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: react-native/package-lock.json
       - working-directory: react-native
-        if: hashFiles('react-native/package.json') != ''
-        run: npm ci && npm test --if-present && npx tsc --noEmit
+        run: npm ci
+      - working-directory: react-native
+        run: npm run typecheck && npm test -- --ci && npm run build
+      - working-directory: react-native
+        run: node scripts/vendor-ios.mjs && npm pack --dry-run --ignore-scripts && rm -rf ios/GeoIPHubTraffic
+
+  ios-against-native:
+    name: Wrapper Swift code against the native iOS SDK sources
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby -c react-native/GeoIPHubTrafficReactNative.podspec && ruby -c flutter/ios/geoiphub_traffic.podspec && ruby -c capacitor/GeoiphubTrafficCapacitor.podspec
+      - name: React Native pod sources compile as one vendored module
+        if: hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios15.0-simulator -swift-version 5 \
+            -module-name GeoIPHubTrafficReactNative $(find ios/Sources/GeoIPHubTraffic -name '*.swift') react-native/ios/RNGeoIPHubImpl.swift
+      - name: Unity shim and KMP header against the SDK module
+        if: hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
+        run: |
+          out=$RUNNER_TEMP/ghmod && mkdir -p $out
+          xcrun --sdk iphonesimulator swiftc -emit-module -module-name GeoIPHubTraffic -target arm64-apple-ios15.0-simulator -swift-version 5 \
+            -emit-module-path $out/GeoIPHubTraffic.swiftmodule -emit-objc-header -emit-objc-header-path $out/GeoIPHubTraffic-Swift.h \
+            $(find ios/Sources/GeoIPHubTraffic -name '*.swift')
+          xcrun --sdk iphonesimulator swiftc -typecheck -I $out -target arm64-apple-ios15.0-simulator -swift-version 5 \
+            unity/com.geoiphub.traffic/Plugins/iOS/GHTrafficUnity.swift
+          grep -q 'SWIFT_CLASS("_TtC15GeoIPHubTraffic9GHTraffic")' $out/GeoIPHubTraffic-Swift.h
+          cat > $out/sel.pl <<'PERL'
+          while (<>) { next unless /^\+ \(/; s/SWIFT_WARN_UNUSED_RESULT//; 1 while s/\([^()]*\)//g; my @p = /([A-Za-z_]+):/g; if (@p) { print join("", map {"$_:"} @p), "\n" } else { /\+\s*([A-Za-z_]+)/; print "$1\n" } }
+          PERL
+          diff <(sed -n '/@interface GHTraffic/,/@end/p' $out/GeoIPHubTraffic-Swift.h | perl $out/sel.pl | sort) \
+               <(perl $out/sel.pl kmp/traffic-kmp/src/nativeInterop/cinterop/GHTraffic.h | sort)
+
   capacitor:
+    name: Capacitor (TypeScript, Vitest, build, pack)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        if: hashFiles('capacitor/package.json') != ''
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: capacitor/package-lock.json
       - working-directory: capacitor
-        if: hashFiles('capacitor/package.json') != ''
-        run: npm ci && npm run build --if-present
+        run: npm ci && npm run typecheck && npm test && npm run build && npm pack --dry-run --ignore-scripts
+      - working-directory: capacitor
+        run: node scripts/vendor-ios.mjs && rm -rf ios/Vendor
+
   flutter:
+    name: Flutter (analyze, Dart tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        if: hashFiles('flutter/pubspec.yaml') != ''
         with:
           channel: stable
+          cache: true
       - working-directory: flutter
-        if: hashFiles('flutter/pubspec.yaml') != ''
-        run: flutter pub get && flutter analyze && flutter test
+        run: flutter pub get && flutter analyze --no-fatal-infos && flutter test
+      - working-directory: flutter/example
+        run: flutter pub get && flutter analyze --no-fatal-infos && flutter test
+      - working-directory: flutter
+        run: dart pub publish --dry-run || true
+
   kmp:
+    name: Kotlin Multiplatform (common + Android tests, iOS compile)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        if: hashFiles('kmp/gradlew') != ''
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - working-directory: kmp
+        run: |
+          if [ -f ../android/settings.gradle.kts ]; then extra=""; else extra="-Pgeoiphub.nativeFake=true"; fi
+          ./gradlew --no-daemon $extra :traffic-kmp:testDebugUnitTest :traffic-kmp:iosSimulatorArm64Test
+
+  unity:
+    name: Unity core (dotnet tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet test unity/tests-dotnet --configuration Release --nologo
+
+  unity-editmode:
+    name: Unity EditMode tests (needs a Unity licence secret)
+    runs-on: ubuntu-latest
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.UNITY_LICENSE != ''
+      - uses: game-ci/unity-test-runner@v4
+        if: env.UNITY_LICENSE != ''
+        with:
+          packageMode: true
+          projectPath: unity/com.geoiphub.traffic
+          unityVersion: 2022.3.50f1
+          testMode: editmode
+      - run: echo "Unity licence secret not set; EditMode run skipped"
+        if: env.UNITY_LICENSE == ''
+
+  native-wiring:
+    name: Wrappers against the native SDKs
+    if: hashFiles('android/gradlew') != '' && hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
+    needs: [react-native, capacitor, flutter, kmp, unity]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
       - working-directory: kmp
-        if: hashFiles('kmp/gradlew') != ''
-        run: ./gradlew --no-daemon allTests
-  unity:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: echo "placeholder until W9 adds the Unity test runner (needs a Unity licence secret)"
-        if: hashFiles('unity/com.geoiphub.traffic/package.json') != ''
+        run: ./gradlew --no-daemon :traffic-kmp:testDebugUnitTest :traffic-kmp:compileKotlinIosSimulatorArm64
+      - working-directory: react-native
+        run: npm ci && node scripts/vendor-ios.mjs

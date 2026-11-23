@@ -1,0 +1,23 @@
+{
+  "name": "com.geoiphub.traffic",
+  "version": "0.9.0",
+  "displayName": "GeoIPHub Traffic",
+  "description": "GeoIPHub app SDK for Unity (beta). Session decisions, verdict tokens for your backend and inline request headers on Android and iOS. Every call is a safe no-op in the editor and on other platforms.",
+  "unity": "2022.3",
+  "license": "Apache-2.0",
+  "keywords": ["security", "fraud", "bots", "verdict", "geoiphub"],
+  "author": {
+    "name": "GeoIPHub",
+    "url": "https://geoiphub.com"
+  },
+  "documentationUrl": "https://github.com/keplaris/geoiphub-sdk/tree/main/unity",
+  "changelogUrl": "https://github.com/keplaris/geoiphub-sdk/blob/main/unity/com.geoiphub.traffic/CHANGELOG.md",
+  "licensesUrl": "https://github.com/keplaris/geoiphub-sdk/blob/main/LICENSE",
+  "samples": [
+    {
+      "displayName": "Demo",
+      "description": "Start, check, events and inline headers in one MonoBehaviour.",
+      "path": "Samples~/Demo"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+node_modules/
+lib/
+plugin/build/
+ios/GeoIPHubTraffic/
+ios/Frameworks/
+android/build/
+example/*/node_modules/
