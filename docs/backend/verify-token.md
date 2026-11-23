@@ -5,6 +5,8 @@ Beta. The app calls `check("login", nonce)` and sends the token with the request
 
 JWKS: `https://s.geoiphub.com/.well-known/jwks.json`. Algorithm: `EdDSA` (Ed25519) only.
 
+Source of every example: https://github.com/keplaris/geoiphub-sdk/tree/main/docs/backend
+
 Every example does the same checks (full list in `../../protocol/token/TOKEN-SPEC.md` section 3):
 
 1. Signature with a key from the JWKS, `alg` must be `EdDSA`, header `typ` must be `gh-verdict+jwt`.
@@ -15,188 +17,118 @@ Every example does the same checks (full list in `../../protocol/token/TOKEN-SPE
 6. `jti` not seen in the last 5 minutes (use your cache; omitted below for brevity).
 7. Apply `a` (or your own policy on `da`, `v`, `sr` while the app is in monitor mode).
 
-Test your code against `../../protocol/token/vectors/` with `../../protocol/token/test-jwks.json`. These snippets are not yet run in CI; the verifier helpers (beta workstream W10) carry tested versions.
+Each folder below holds a small verifier with no JOSE library, and a test that runs every file in
+`../../protocol/token/vectors/` against `../../protocol/token/test-jwks.json`. CI runs them all
+(`.github/workflows/verifiers.yml`). Copy the file into your project, or use them as a reference for your own
+JOSE library setup.
 
-## Node (jose)
+Every verifier returns the same error codes as the vectors (`TOKEN-SPEC.md` section 7). `action` is required.
+`nonce` is checked when you pass it. `allowTest` is off by default; turn it on only outside production. Each
+folder also has a small JWKS cache: it keeps the keys for 1 hour and refetches on an unknown `kid` at most once
+per 5 minutes.
+
+## Node
+
+Folder: [`node/`](node/). Node 20 or later, built-in `crypto` only. Test: `node --test` in that folder.
 
 ```js
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { JwksCache, verifyVerdict } from "./verify.mjs";
 
-const JWKS = createRemoteJWKSet(new URL("https://s.geoiphub.com/.well-known/jwks.json"));
+const jwksCache = new JwksCache();
 const APP_KEYS = ["ak_xxxxxxxxxxxxxxxxxxxxxxxx"];
 
-export async function verifyVerdict(token, { action, nonce }) {
-  try {
-    const { payload, protectedHeader } = await jwtVerify(token, JWKS, {
-      algorithms: ["EdDSA"],
-      issuer: "https://s.geoiphub.com",
-      audience: APP_KEYS,
-      typ: "gh-verdict+jwt",
-      maxTokenAge: 120,
-      clockTolerance: 30,
-    });
-    if (payload.env !== "live") return { ok: false, error: "test_env" };
-    if (payload.act !== action) return { ok: false, error: "action" };
-    if (payload.nonce !== nonce) return { ok: false, error: "nonce" };
-    if (payload.exp - payload.iat > 120) return { ok: false, error: "lifetime" };
-    return { ok: true, allow: payload.a === "allow", claims: payload, kid: protectedHeader.kid };
-  } catch (e) {
-    return { ok: false, error: e.code ?? "invalid" };
-  }
-}
+const r = verifyVerdict(token, { jwks: await jwksCache.forToken(token), appKeys: APP_KEYS, action: "login", nonce });
+if (!r.ok) treatAsNotChecked(r.error);
+else if (!r.allow) refuse();
 ```
 
-## Python (PyJWT ≥ 2.8 with cryptography)
+## Python
+
+Folder: [`python/`](python/). Python 3.9 or later with `cryptography`. Test: `python test_vectors.py` in that
+folder.
 
 ```python
-import jwt
-from jwt import PyJWKClient
+from geoiphub_verify import JwksCache, verify_verdict
 
-JWKS = PyJWKClient("https://s.geoiphub.com/.well-known/jwks.json", cache_keys=True, lifespan=3600)
+jwks_cache = JwksCache()
 APP_KEYS = ["ak_xxxxxxxxxxxxxxxxxxxxxxxx"]
 
-def verify_verdict(token: str, action: str, nonce: str) -> dict:
-    try:
-        header = jwt.get_unverified_header(token)
-        if header.get("typ") != "gh-verdict+jwt" or header.get("alg") != "EdDSA":
-            return {"ok": False, "error": "typ"}
-        key = JWKS.get_signing_key_from_jwt(token).key
-        c = jwt.decode(token, key, algorithms=["EdDSA"], audience=APP_KEYS,
-                       issuer="https://s.geoiphub.com", leeway=30,
-                       options={"require": ["exp", "iat", "aud", "iss", "sub", "jti"]})
-    except jwt.PyJWTError as e:
-        return {"ok": False, "error": type(e).__name__}
-    if c["exp"] - c["iat"] > 120:
-        return {"ok": False, "error": "lifetime"}
-    if c.get("env") != "live":
-        return {"ok": False, "error": "test_env"}
-    if c.get("act") != action or c.get("nonce") != nonce:
-        return {"ok": False, "error": "binding"}
-    return {"ok": True, "allow": c["a"] == "allow", "claims": c}
+r = verify_verdict(token, jwks=jwks_cache.for_token(token), app_keys=APP_KEYS, action="login", nonce=nonce)
+if not r["ok"]:
+    treat_as_not_checked(r["error"])
+elif not r["allow"]:
+    refuse()
 ```
 
-## Go (github.com/lestrrat-go/jwx/v2)
+## Go
+
+Folder: [`go/`](go/). Go 1.22 or later, standard library only. Test: `go test ./...` in that folder.
 
 ```go
-package verdict
+var jwksCache = &verify.JWKSCache{}
+var appKeys = []string{"ak_xxxxxxxxxxxxxxxxxxxxxxxx"}
 
-import (
-	"context"
-	"errors"
-	"time"
-
-	"github.com/lestrrat-go/jwx/v2/jwa"
-	"github.com/lestrrat-go/jwx/v2/jwk"
-	"github.com/lestrrat-go/jwx/v2/jws"
-	"github.com/lestrrat-go/jwx/v2/jwt"
-)
-
-const jwksURL = "https://s.geoiphub.com/.well-known/jwks.json"
-
-var cache = jwk.NewCache(context.Background())
-
-func init() { _ = cache.Register(jwksURL, jwk.WithMinRefreshInterval(5*time.Minute)) }
-
-func Verify(ctx context.Context, token, appKey, action, nonce string) (jwt.Token, error) {
-	msg, err := jws.Parse([]byte(token))
-	if err != nil || len(msg.Signatures()) != 1 {
-		return nil, errors.New("malformed")
-	}
-	h := msg.Signatures()[0].ProtectedHeaders()
-	if h.Algorithm() != jwa.EdDSA || h.Type() != "gh-verdict+jwt" {
-		return nil, errors.New("typ")
-	}
-	set, err := cache.Get(ctx, jwksURL)
-	if err != nil {
-		return nil, err
-	}
-	t, err := jwt.Parse([]byte(token), jwt.WithKeySet(set, jws.WithRequireKid(true)),
-		jwt.WithIssuer("https://s.geoiphub.com"), jwt.WithAudience(appKey),
-		jwt.WithAcceptableSkew(30*time.Second), jwt.WithValidate(true))
-	if err != nil {
-		return nil, err
-	}
-	if t.Expiration().Sub(t.IssuedAt()) > 120*time.Second {
-		return nil, errors.New("lifetime")
-	}
-	env, _ := t.Get("env")
-	act, _ := t.Get("act")
-	n, _ := t.Get("nonce")
-	if env != "live" || act != action || n != nonce {
-		return nil, errors.New("binding")
-	}
-	return t, nil
+jwks, err := jwksCache.ForToken(token)
+if err != nil {
+	return treatAsNotChecked("jwks")
+}
+r, err := verify.VerifyVerdict(token, verify.VerdictOptions{JWKS: jwks, AppKeys: appKeys, Action: "login", Nonce: nonce})
+if err != nil {
+	return treatAsNotChecked(err.Error())
+}
+if !r.Allow {
+	return refuse()
 }
 ```
 
-## Java (Nimbus JOSE + JWT ≥ 9.37 with Tink for Ed25519)
+## Java
+
+Folder: [`java/`](java/). JDK 17 or later, `java.security` only (Ed25519 and P-256 are built in). Test:
+`javac -d build *.java && java -cp build VectorTest` in that folder.
 
 ```java
-import com.nimbusds.jose.*;
-import com.nimbusds.jose.jwk.source.*;
-import com.nimbusds.jose.proc.*;
-import com.nimbusds.jwt.*;
-import com.nimbusds.jwt.proc.*;
-import java.net.URL;
-import java.util.*;
+static final GeoIPHubVerifier.JwksCache JWKS = new GeoIPHubVerifier.JwksCache();
+static final List<String> APP_KEYS = List.of("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
 
-public final class VerdictVerifier {
-  private final ConfigurableJWTProcessor<SecurityContext> processor = new DefaultJWTProcessor<>();
-
-  public VerdictVerifier(String appKey) throws Exception {
-    JWKSource<SecurityContext> keys = JWKSourceBuilder
-        .create(new URL("https://s.geoiphub.com/.well-known/jwks.json")).retrying(true).build();
-    processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(new JOSEObjectType("gh-verdict+jwt")));
-    processor.setJWSKeySelector(new JWSVerificationKeySelector<>(JWSAlgorithm.EdDSA, keys));
-    DefaultJWTClaimsVerifier<SecurityContext> claims = new DefaultJWTClaimsVerifier<>(
-        appKey, new JWTClaimsSet.Builder().issuer("https://s.geoiphub.com").claim("env", "live").build(),
-        new HashSet<>(Arrays.asList("sub", "iat", "exp", "jti", "act", "a")));
-    claims.setMaxClockSkew(30);
-    processor.setJWTClaimsSetVerifier(claims);
-  }
-
-  public JWTClaimsSet verify(String token, String action, String nonce) throws Exception {
-    JWTClaimsSet c = processor.process(token, null);
-    long life = (c.getExpirationTime().getTime() - c.getIssueTime().getTime()) / 1000;
-    if (life > 120) throw new BadJOSEException("lifetime");
-    if (!action.equals(c.getStringClaim("act")) || !nonce.equals(c.getStringClaim("nonce"))) {
-      throw new BadJOSEException("binding");
-    }
-    return c;
-  }
+try {
+  GeoIPHubVerifier.Result r = GeoIPHubVerifier.verifyVerdict(token,
+      new GeoIPHubVerifier.VerdictOptions(JWKS.forToken(token), APP_KEYS, "login", nonce, null, false));
+  if (!r.allow()) refuse();
+} catch (GeoIPHubVerifier.VerifyException e) {
+  treatAsNotChecked(e.code());
 }
 ```
 
-## PHP (firebase/php-jwt ≥ 6.10, ext-sodium)
+## PHP
+
+Folder: [`php/`](php/). PHP 8.1 or later with `ext-sodium` and `ext-openssl`. Test: `php test_vectors.php` in
+that folder.
 
 ```php
-use Firebase\JWT\CachedKeySet;
-use Firebase\JWT\JWT;
+require 'GeoIPHubVerifier.php';
 
-function verify_verdict(string $token, string $appKey, string $action, string $nonce, CachedKeySet $keys): ?object
-{
-    [$h] = explode('.', $token, 2);
-    $header = json_decode(JWT::urlsafeB64Decode($h));
-    if (($header->typ ?? '') !== 'gh-verdict+jwt' || ($header->alg ?? '') !== 'EdDSA') {
-        return null;
+use GeoIPHub\JwksCache;
+use GeoIPHub\Verifier;
+use GeoIPHub\VerifyException;
+
+$jwksCache = new JwksCache();
+try {
+    $r = Verifier::verifyVerdict($token, [
+        'jwks' => $jwksCache->forToken($token),
+        'appKeys' => ['ak_xxxxxxxxxxxxxxxxxxxxxxxx'],
+        'action' => 'login',
+        'nonce' => $nonce,
+    ]);
+    if (!$r['allow']) {
+        refuse();
     }
-    JWT::$leeway = 30;
-    try {
-        $c = JWT::decode($token, $keys);
-    } catch (Throwable $e) {
-        return null;
-    }
-    if ($c->iss !== 'https://s.geoiphub.com' || $c->aud !== $appKey || ($c->env ?? '') !== 'live') {
-        return null;
-    }
-    if ($c->exp - $c->iat > 120 || ($c->act ?? '') !== $action || ($c->nonce ?? '') !== $nonce) {
-        return null;
-    }
-    return $c;
+} catch (VerifyException $e) {
+    treatAsNotChecked($e->getMessage());
 }
-
-$keys = new CachedKeySet('https://s.geoiphub.com/.well-known/jwks.json', $httpClient, $requestFactory, $psr6Cache, 3600, true, 'EdDSA');
 ```
+
+PHP runs one process per request, so the in-memory cache lives only for that request. Keep the JWKS in APCu
+or your own cache for the hour instead.
 
 ## Account binding
 
@@ -212,5 +144,22 @@ if (claims.uh && claims.uh !== accountHash(appKey, user.id)) reject();
 ## Inline mode
 
 Inline tokens (`GeoIPHub-Token` + `GeoIPHub-Proof` headers) need the proof checks of TOKEN-SPEC section 4.
-Use the open verifier middleware for your edge or framework (`geoiphub-verify`, coming with the beta) instead
-of writing them by hand.
+Every folder above has `verifyInline` (`verify_inline`, `VerifyInline`). It checks the inline token, then the
+proof: header, key thumbprint against `cnf.jkt`, signature, `ath`, `htm`, `htu`, and `iat` within 60 s. Pass a
+`jti` cache that forgets entries after 60 s to refuse replays.
+
+```js
+import { verifyInline } from "./verify.mjs";
+
+const r = verifyInline(req.headers["geoiphub-token"], req.headers["geoiphub-proof"], {
+  jwks: await jwksCache.forToken(req.headers["geoiphub-token"]),
+  appKeys: APP_KEYS,
+  method: req.method,
+  url: `https://${req.headers.host}${req.url}`,
+  seenJti: recentProofIds,
+});
+if (!r.ok) treatAsNotChecked(r.error);
+```
+
+Use the full public URL the app called. `htu` drops the query and the fragment, so a proxy that rewrites the
+path or the host breaks the check.
