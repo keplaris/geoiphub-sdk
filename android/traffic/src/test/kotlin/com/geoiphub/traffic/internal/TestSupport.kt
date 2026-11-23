@@ -23,7 +23,7 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
-object Protocol {
+internal object Protocol {
     val dir: File = File(System.getProperty("geoiphub.protocolDir") ?: "../../protocol")
     val out: File = File(System.getProperty("geoiphub.contractOut") ?: "build/contract")
 
@@ -37,7 +37,7 @@ object Protocol {
     }
 }
 
-class ManualScheduler : AbstractExecutorService(), ScheduledExecutorService {
+internal class ManualScheduler : AbstractExecutorService(), ScheduledExecutorService {
     var now = 0L
     private var seq = 0L
 
@@ -103,7 +103,7 @@ class ManualScheduler : AbstractExecutorService(), ScheduledExecutorService {
     override fun awaitTermination(timeout: Long, unit: TimeUnit): Boolean = true
 }
 
-class SoftwareProofKey : ProofKey {
+internal class SoftwareProofKey : ProofKey {
     private val kp = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
     val public: ECPublicKey = kp.public as ECPublicKey
     private val x = Crypto.b64url(Crypto.unsigned32(public.w.affineX))
@@ -118,7 +118,7 @@ class SoftwareProofKey : ProofKey {
     }
 }
 
-class FakePlatform(private val sched: ManualScheduler) : Platform {
+internal class FakePlatform(private val sched: ManualScheduler) : Platform {
     var online = true
     var wallStart = 1795000000000L
     var integrity: String? = "0.9.0"
@@ -185,7 +185,7 @@ class FakePlatform(private val sched: ManualScheduler) : Platform {
     }
 }
 
-class FakeLink(override val http: Boolean, val listener: LinkListener) : Link {
+internal class FakeLink(override val http: Boolean, val listener: LinkListener) : Link {
     val sent = ArrayList<String>()
     var closed = false
     override var pin: String? = "ok"
@@ -203,7 +203,7 @@ class FakeLink(override val http: Boolean, val listener: LinkListener) : Link {
     fun types(): List<String?> = messages().map { it["t"] as String? }
 }
 
-class FakeLinks : LinkFactory {
+internal class FakeLinks : LinkFactory {
     val links = ArrayList<FakeLink>()
     override fun webSocket(listener: LinkListener): Link = FakeLink(false, listener).also { links.add(it) }
     override fun http(listener: LinkListener, sid: String?): Link = FakeLink(true, listener).also { links.add(it) }

@@ -28,7 +28,7 @@ import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
 
-class EngineTest {
+internal class EngineTest {
     private val key = "ak_Q2hhbmdlTWVJblRlc3RzMDEx"
     private val sid = "6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab"
     private val nonce = "q3Xb9LmT2vRk8sPz0aYc1w"
@@ -395,6 +395,7 @@ class EngineTest {
         welcome(e, l)
         val req = l.messages().first { it["t"] == "inline" }
         assertEquals(platform.proof!!.jkt, req["jkt"])
+        Protocol.write("client/inline", "android-inline", Json.write(req))
         val exp = (platform.nowMs() / 1000) + 300
         e.deliver(l, """{"t":"inline","id":"${req["id"]}","token":"x.y.z","exp":$exp}""")
         assertEquals("x.y.z", e.inlineHeaders()?.first)

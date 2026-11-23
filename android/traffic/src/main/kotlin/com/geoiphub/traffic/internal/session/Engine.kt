@@ -616,7 +616,7 @@ internal class Engine(
             maybeSendCheck(p)
         }?.let { p.tasks.add(it) }
         if (mods()["motion"] == true) {
-            platform.sampleMotion(window) { m ->
+            platform.sampleMotion((window - MOTION_SLACK_MS).coerceAtLeast(MIN_WINDOW_MS / 2)) { m ->
                 post {
                     p.motion = m
                     p.motionDone = true
@@ -1192,6 +1192,7 @@ internal class Engine(
         const val QUEUE_MAX_EVENTS = 50
         const val MOTION_MS = 2000L
         const val MIN_WINDOW_MS = 200L
+        const val MOTION_SLACK_MS = 150L
         const val MIN_ATTEST_MS = 150L
         const val SEND_MARGIN_MS = 800L
         const val DECISION_LINGER_MS = 30_000L
