@@ -90,6 +90,7 @@ describe('start', () => {
       modules: { touchBehaviour: true, scam: undefined },
       inline: { hosts: ['api.example.com', '*.example.org'] },
       checkTimeoutMs: 4000,
+      motionOnCheck: 'always',
       endpoint: undefined,
     });
     expect(native.start).toHaveBeenCalledWith(
@@ -99,6 +100,7 @@ describe('start', () => {
         modules: { touchBehaviour: true },
         inline: { hosts: ['api.example.com', '*.example.org'] },
         checkTimeoutMs: 4000,
+        motionOnCheck: 'always',
       },
       'expo',
       '0.9.0',

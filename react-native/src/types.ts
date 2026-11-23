@@ -5,6 +5,7 @@ export type Mode = 'monitor' | 'enforce';
 export type ScamRisk = 'none' | 'elevated' | 'high';
 export type DecisionState = 'pending' | Action;
 export type LogLevel = 'none' | 'error' | 'warn' | 'info' | 'debug';
+export type MotionOnCheck = 'sensitive' | 'always' | 'never';
 export type Module =
   | 'scam'
   | 'input'
@@ -82,6 +83,7 @@ export interface GeoIPHubOptions {
   modules?: Partial<Record<Module, boolean>>;
   inline?: InlineOptions;
   checkTimeoutMs?: number;
+  motionOnCheck?: MotionOnCheck;
   logLevel?: LogLevel;
   playCloudProjectNumber?: number;
   endpoint?: string;

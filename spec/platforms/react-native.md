@@ -25,6 +25,7 @@ export interface CheckResult { action: Action; decided: Action | null; verdict: 
 export interface GeoIPHubOptions { collection?: Collection; consentRequired?: boolean; childDirected?: boolean;
   monitorOnly?: boolean; blockScreen?: boolean; blockScreenText?: { title: string; message: string };
   modules?: Partial<Record<Module, boolean>>; inline?: { hosts: string[] }; checkTimeoutMs?: number;
+  motionOnCheck?: "sensitive" | "always" | "never";
   logLevel?: "none" | "error" | "warn" | "info" | "debug"; playCloudProjectNumber?: number; endpoint?: string }
 export interface Subscription { remove(): void }
 export interface GeoIPHubEvents { sessionStarted: { sessionId: string }; decision: Decision; blocked: Decision;
