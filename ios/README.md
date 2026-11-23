@@ -65,8 +65,8 @@ repository's release. The release adds to `Package.swift`:
 .binaryTarget(name: "GeoIPHubIntegrity", url: "https://github.com/keplaris/geoiphub-sdk/releases/download/0.9.0/GeoIPHubIntegrity.xcframework.zip", checksum: "<sha256>")
 ```
 
-The open module never imports it: it looks up `GHIntegrity` with `NSClassFromString`, checks that `+version` returns
-an object (it overrides `+[NSObject version]`) with the same major and minor version, and calls
+The open module never imports it: it looks up `GHIntegrity` with `NSClassFromString`, checks that `+moduleVersion`
+returns an object with the same major and minor version, and calls
 `+runWithSet:params:` off the main thread with a 150 ms limit. Absent: `integrity_local: null`.
 
 ## Rules

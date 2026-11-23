@@ -17,6 +17,7 @@ protocol TransportListener: AnyObject {
     func transportDidOpen(_ transport: Transport)
     func transport(_ transport: Transport, didReceive messages: [JSON])
     func transport(_ transport: Transport, didFail failure: TransportFailure)
+    func transport(_ transport: Transport, didFinishBatch sent: [JSON], received: Int)
 }
 
 protocol Transport: AnyObject {
@@ -291,8 +292,10 @@ final class HTTPBatchTransport: Transport, @unchecked Sendable {
                     self.fail(status == 413 ? .tooLarge : .badResponse)
                     return
                 }
-                let msgs = arr.filter { $0.object != nil }
-                if !msgs.isEmpty { self.listener?.transport(self, didReceive: msgs) }
+                let got = arr.filter { $0.object != nil }
+                if !got.isEmpty { self.listener?.transport(self, didReceive: got) }
+                guard !self.closed else { return }
+                self.listener?.transport(self, didFinishBatch: msgs, received: got.count)
             }
         }
         t.resume()

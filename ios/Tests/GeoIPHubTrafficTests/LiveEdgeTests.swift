@@ -37,6 +37,29 @@ final class LiveEdgeTests: XCTestCase {
         h.waitFor("link", timeout: 5) { link.get() != nil }
         XCTAssertNotNil(link.get()!)
         h.sync { $0.stopOnQueue() }
+        if expectKind == .http { try checkPolls(url) }
+    }
+
+    func checkPolls(_ url: URL) throws {
+        var c = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        c.scheme = "http"
+        c.path = "/log"
+        let done = DispatchSemaphore(value: 0)
+        let body = Locked<Data?>(nil)
+        URLSession.shared.dataTask(with: c.url!) { d, _, _ in
+            body.set(d)
+            done.signal()
+        }.resume()
+        _ = done.wait(timeout: .now() + 5)
+        let log = try XCTUnwrap(body.get().flatMap { JSON.parse($0) }?.array)
+        let polls = log.filter { $0["via"]?.string == "http" && $0["m"]?["t"]?.string == "poll" }.compactMap { $0["m"] }
+        XCTAssertFalse(polls.isEmpty)
+        XCTAssertTrue(polls.contains { $0["ids"] == nil })
+        XCTAssertTrue(polls.contains { ($0["ids"]?.array?.count ?? 0) > 0 })
+        for (i, p) in polls.enumerated() {
+            XCTAssertLessThanOrEqual(p["w"]?.int ?? -1, 2000)
+            Repo.writeContract("live-poll-\(i)", schema: "client/poll.schema.json", p)
+        }
     }
 
     func testRealWebSocketAgainstMockEdge() throws {

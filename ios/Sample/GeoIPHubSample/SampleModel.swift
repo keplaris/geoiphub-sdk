@@ -1,18 +1,16 @@
 import Foundation
 import GeoIPHubTraffic
-import Observation
 
 @MainActor
-@Observable
-final class SampleModel {
-    var decision = GeoIPHub.decision
-    var sessionId: String?
-    var lastCheck: CheckResult?
-    var lastError: SdkError?
-    var linkToken: String?
-    var signedHeaders: [String: String] = [:]
-    var busy = false
-    var consent = true
+final class SampleModel: ObservableObject {
+    @Published var decision = GeoIPHub.decision
+    @Published var sessionId: String?
+    @Published var lastCheck: CheckResult?
+    @Published var lastError: SdkError?
+    @Published var linkToken: String?
+    @Published var signedHeaders: [String: String] = [:]
+    @Published var busy = false
+    @Published var consent = true
     private var subscription: Subscription?
 
     init() {
@@ -49,15 +47,15 @@ final class SampleModel {
         init(model: SampleModel) { self.model = model }
 
         func sessionStarted(_ sessionId: String) {
-            MainActor.assumeIsolated { model?.sessionId = sessionId }
+            Task { @MainActor [weak model] in model?.sessionId = sessionId }
         }
 
         func decisionChanged(_ decision: Decision) {
-            MainActor.assumeIsolated { model?.decision = decision }
+            Task { @MainActor [weak model] in model?.decision = decision }
         }
 
         func error(_ error: SdkError) {
-            MainActor.assumeIsolated { model?.lastError = error }
+            Task { @MainActor [weak model] in model?.lastError = error }
         }
     }
 }

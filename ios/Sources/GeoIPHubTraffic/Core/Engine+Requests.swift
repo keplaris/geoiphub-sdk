@@ -120,9 +120,11 @@ extension Engine {
             let group = DispatchGroup()
             let motion = Locked<MotionSample?>(nil)
             let att = Locked<AttestationResult?>(nil)
-            if modMotion {
+            let withMotion = motionOnCheck(action)
+            let cap = withMotion ? max(0.15, min(Engine.motionCap, remaining * 0.6)) : budget
+            if withMotion {
                 group.enter()
-                deps.motion.sample(window: min(2.0, max(0.1, budget - 0.05))) { m in
+                deps.motion.sample(window: min(Engine.motionWindow, max(0.1, cap - 0.05))) { m in
                     motion.set(m)
                     group.leave()
                 }
@@ -140,8 +142,9 @@ extension Engine {
                     self.runIntegrity { group.leave() }
                 }
             }
-            group.notify(queue: q) { [weak self] in
-                guard let self, self.pending[p.id] === p else { return }
+            let once = Once()
+            let send: @Sendable () -> Void = { [weak self] in
+                guard once.run(), let self, self.pending[p.id] === p else { return }
                 var acct: String?
                 if !self.options.childDirected { acct = self.accountHash }
                 var jkt: String?
@@ -159,6 +162,21 @@ extension Engine {
                 p.state = .sent
                 self.sendRequest(p)
             }
+            group.notify(queue: q, execute: send)
+            q.asyncAfter(deadline: .now() + cap + 0.05, execute: send)
+        }
+    }
+
+    static let motionWindow: TimeInterval = 1.0
+    static let motionCap: TimeInterval = 1.5
+    static let sensitiveActions: Set<String> = ["payment", "transfer", "payee_add", "withdrawal", "password_reset"]
+
+    func motionOnCheck(_ action: String) -> Bool {
+        guard modMotion else { return false }
+        switch options.motionOnCheck {
+        case .always: return true
+        case .never: return false
+        case .sensitive: return Engine.sensitiveActions.contains(action)
         }
     }
 

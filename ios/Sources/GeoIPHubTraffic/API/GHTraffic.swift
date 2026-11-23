@@ -57,6 +57,12 @@ import Foundation
         GeoIPHub.setModuleEnabled(m, enabled)
     }
 
+    @objc public static func setLocation(_ location: [String: Any]?) {
+        let l = location.flatMap { parseLocation($0) }
+        let e = GeoIPHub.shared
+        e.q.async { e.setLocation(l) }
+    }
+
     @objc public static func headers(url: String, method: String) -> [String: String] {
         guard let u = URL(string: url) else { return [:] }
         return GeoIPHub.headers(url: u, method: method)
@@ -97,10 +103,21 @@ import Foundation
         if let i = d["inline"] as? [String: Any], let hosts = i["hosts"] as? [String] {
             o.inline = InlineOptions(hosts: hosts)
         }
+        if let s = d["motionOnCheck"] as? String, let m = MotionOnCheck(rawValue: s) { o.motionOnCheck = m }
         if let n = d["checkTimeoutMs"] as? NSNumber { o.checkTimeout = GeoIPHubOptions.clampTimeout(n.doubleValue / 1000) }
         if let s = d["logLevel"] as? String, let l = LogLevel(rawValue: s) { o.logLevel = l }
         if let s = d["endpoint"] as? String, let u = URL(string: s) { o.endpoint = u }
         return o
+    }
+
+    static func parseLocation(_ d: [String: Any]) -> HostLocation? {
+        guard let lat = (d["latitude"] as? NSNumber)?.doubleValue, let lon = (d["longitude"] as? NSNumber)?.doubleValue,
+              lat.isFinite, lon.isFinite, abs(lat) <= 90, abs(lon) <= 180 else { return nil }
+        let rawAcc = (d["accuracy"] as? NSNumber)?.doubleValue
+        let acc = rawAcc.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+        let ts = (d["timestampMs"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) } ?? Date()
+        let mock = (d["mock"] as? NSNumber)?.boolValue
+        return HostLocation(lat: lat, lon: lon, accuracy: acc, timestamp: ts, mock: mock)
     }
 
     static func value<T>(_ v: T?) -> Any { v.map { $0 as Any } ?? NSNull() }

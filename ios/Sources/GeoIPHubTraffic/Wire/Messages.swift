@@ -143,6 +143,15 @@ enum Wire {
         return o.json
     }
 
+    static func poll(ids: [String], waitMs: Int, clientTimeMs: Int64) -> JSON {
+        var o = JSONObject()
+        o.set("t", "poll")
+        if !ids.isEmpty { o["ids"] = .array(ids.map { .string($0) }) }
+        o.set("w", max(0, min(2000, waitMs)))
+        o.set("ct", clientTimeMs)
+        return o.json
+    }
+
     static func udp(_ r: StunResult) -> JSON {
         var o = JSONObject()
         o.set("t", "udp")
