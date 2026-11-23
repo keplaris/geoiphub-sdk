@@ -28,13 +28,32 @@ jobs:
       - working-directory: react-native
         run: node scripts/vendor-ios.mjs && npm pack --dry-run --ignore-scripts && rm -rf ios/GeoIPHubTraffic
 
-  react-native-ios-syntax:
-    name: React Native iOS sources parse
+  ios-against-native:
+    name: Wrapper Swift code against the native iOS SDK sources
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: swiftc -parse react-native/ios/RNGeoIPHubImpl.swift
-      - run: ruby -c react-native/GeoIPHubTrafficReactNative.podspec
+      - run: ruby -c react-native/GeoIPHubTrafficReactNative.podspec && ruby -c flutter/ios/geoiphub_traffic.podspec && ruby -c capacitor/GeoiphubTrafficCapacitor.podspec
+      - name: React Native pod sources compile as one vendored module
+        if: hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios15.0-simulator -swift-version 5 \
+            -module-name GeoIPHubTrafficReactNative $(find ios/Sources/GeoIPHubTraffic -name '*.swift') react-native/ios/RNGeoIPHubImpl.swift
+      - name: Unity shim and KMP header against the SDK module
+        if: hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
+        run: |
+          out=$RUNNER_TEMP/ghmod && mkdir -p $out
+          xcrun --sdk iphonesimulator swiftc -emit-module -module-name GeoIPHubTraffic -target arm64-apple-ios15.0-simulator -swift-version 5 \
+            -emit-module-path $out/GeoIPHubTraffic.swiftmodule -emit-objc-header -emit-objc-header-path $out/GeoIPHubTraffic-Swift.h \
+            $(find ios/Sources/GeoIPHubTraffic -name '*.swift')
+          xcrun --sdk iphonesimulator swiftc -typecheck -I $out -target arm64-apple-ios15.0-simulator -swift-version 5 \
+            unity/com.geoiphub.traffic/Plugins/iOS/GHTrafficUnity.swift
+          grep -q 'SWIFT_CLASS("_TtC15GeoIPHubTraffic9GHTraffic")' $out/GeoIPHubTraffic-Swift.h
+          cat > $out/sel.pl <<'PERL'
+          while (<>) { next unless /^\+ \(/; s/SWIFT_WARN_UNUSED_RESULT//; 1 while s/\([^()]*\)//g; my @p = /([A-Za-z_]+):/g; if (@p) { print join("", map {"$_:"} @p), "\n" } else { /\+\s*([A-Za-z_]+)/; print "$1\n" } }
+          PERL
+          diff <(sed -n '/@interface GHTraffic/,/@end/p' $out/GeoIPHubTraffic-Swift.h | perl $out/sel.pl | sort) \
+               <(perl $out/sel.pl kmp/traffic-kmp/src/nativeInterop/cinterop/GHTraffic.h | sort)
 
   capacitor:
     name: Capacitor (TypeScript, Vitest, build, pack)

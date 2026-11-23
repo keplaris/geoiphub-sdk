@@ -43,3 +43,14 @@ describe('expo config plugin', () => {
     expect(m.manifest.application[0]['meta-data']).toEqual([]);
   });
 });
+
+describe('remote-access list', () => {
+  const { existsSync, readFileSync } = require('fs');
+  const { join } = require('path');
+  const xml = join(__dirname, '..', '..', '..', 'android', 'traffic', 'remote-access-queries.xml');
+  const run = existsSync(xml) ? it : it.skip;
+  run('matches the list the Android SDK queries', () => {
+    const native = [...readFileSync(xml, 'utf8').matchAll(/android:name="([^"]+)"/g)].map((m: RegExpMatchArray) => m[1]);
+    expect(require('../remote-access-queries.json').packages).toEqual(native);
+  });
+});

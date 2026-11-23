@@ -28,7 +28,11 @@ const decisionSample = {
   error: null,
 };
 
-function makeNative(overrides: Partial<Record<keyof Spec, jest.Mock>> = {}) {
+type MockNative = Record<keyof Spec, jest.Mock>;
+
+const asSpec = (m: MockNative): Spec => m as unknown as Spec;
+
+function makeNative(overrides: Partial<MockNative> = {}): MockNative {
   const base = {
     start: jest.fn(),
     stop: jest.fn(),
@@ -48,7 +52,7 @@ function makeNative(overrides: Partial<Record<keyof Spec, jest.Mock>> = {}) {
     getConstants: jest.fn(),
     ...overrides,
   };
-  return base as unknown as Spec & Record<string, jest.Mock>;
+  return base as unknown as MockNative;
 }
 
 function makeEvents() {
@@ -67,11 +71,11 @@ function makeEvents() {
   return { source, emit, map };
 }
 
-const flush = () => new Promise((r) => setImmediate(r));
+const flush = () => new Promise<void>((r) => setImmediate(() => r()));
 
 describe('constants', () => {
   it('reports versions', () => {
-    const g = createGeoIPHub({ native: makeNative(), events: null, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(makeNative()), events: null, wrapperName: 'react-native' });
     expect(g.version).toBe('0.9.0');
     expect(g.protocolVersion).toBe('1.0');
   });
@@ -80,7 +84,7 @@ describe('constants', () => {
 describe('start', () => {
   it('forwards key, options without undefined values, wrapper name and version', () => {
     const native = makeNative();
-    const g = createGeoIPHub({ native, events: null, wrapperName: 'expo' });
+    const g = createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'expo' });
     g.start('ak_test_abcdefghijklmnopqrstuvwx', {
       collection: 'strict',
       modules: { touchBehaviour: true, scam: undefined },
@@ -103,13 +107,13 @@ describe('start', () => {
 
   it('sends an empty options object by default', () => {
     const native = makeNative();
-    createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).start('ak_x');
+    createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).start('ak_x');
     expect(native.start).toHaveBeenCalledWith('ak_x', {}, 'react-native', '0.9.0');
   });
 
   it('never throws when the native call throws', () => {
     const native = makeNative({ start: jest.fn(() => { throw new Error('boom'); }) });
-    const g = createGeoIPHub({ native, events: null, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' });
     expect(() => g.start('ak_x')).not.toThrow();
   });
 });
@@ -117,7 +121,7 @@ describe('start', () => {
 describe('check', () => {
   it('passes nonce and timeout and maps the result', async () => {
     const native = makeNative();
-    const g = createGeoIPHub({ native, events: null, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' });
     const r = await g.check('login', { nonce: 'n-1', timeoutMs: 3000 });
     expect(native.check).toHaveBeenCalledWith('login', 'n-1', 3000);
     expect(r).toEqual(checkSample);
@@ -125,13 +129,13 @@ describe('check', () => {
 
   it('uses null nonce and 0 timeout by default', async () => {
     const native = makeNative();
-    await createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).check('payment');
+    await createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).check('payment');
     expect(native.check).toHaveBeenCalledWith('payment', null, 0);
   });
 
   it('resolves allow with internal error when the bridge rejects', async () => {
     const native = makeNative({ check: jest.fn().mockRejectedValue(new Error('bridge down')) });
-    const r = await createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).check('login');
+    const r = await createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).check('login');
     expect(r.action).toBe('allow');
     expect(r.failOpen).toBe(true);
     expect(r.token).toBeNull();
@@ -140,14 +144,14 @@ describe('check', () => {
 
   it('resolves allow when the bridge throws synchronously', async () => {
     const native = makeNative({ check: jest.fn(() => { throw new Error('sync'); }) });
-    const r = await createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).check('login');
+    const r = await createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).check('login');
     expect(r.action).toBe('allow');
     expect(r.error?.code).toBe('internal');
   });
 
   it('fills defaults for a partial native result', async () => {
     const native = makeNative({ check: jest.fn().mockResolvedValue({ action: 'block', error: { code: 'timeout', message: 'x' } }) });
-    const r = await createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).check('login');
+    const r = await createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).check('login');
     expect(r).toEqual<CheckResult>({
       action: 'block',
       decided: null,
@@ -167,7 +171,7 @@ describe('check', () => {
 
   it('maps a non-object result to allow', async () => {
     const native = makeNative({ check: jest.fn().mockResolvedValue(null) });
-    const r = await createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).check('login');
+    const r = await createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).check('login');
     expect(r.action).toBe('allow');
     expect(r.failOpen).toBe(true);
   });
@@ -218,7 +222,7 @@ describe('unsupported platform', () => {
 describe('simple forwards', () => {
   it('forwards every sync call', async () => {
     const native = makeNative();
-    const g = createGeoIPHub({ native, events: null, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' });
     g.stop();
     g.identify('user-42');
     g.identify(null);
@@ -244,7 +248,7 @@ describe('simple forwards', () => {
 
   it('drops non-string header values', async () => {
     const native = makeNative({ headers: jest.fn().mockResolvedValue({ a: 'b', c: 1 }) });
-    const h = await createGeoIPHub({ native, events: null, wrapperName: 'react-native' }).headers('https://x', 'POST');
+    const h = await createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native' }).headers('https://x', 'POST');
     expect(h).toEqual({ a: 'b' });
     expect(native.headers).toHaveBeenCalledWith('https://x', 'POST');
   });
@@ -254,7 +258,7 @@ describe('fetch', () => {
   it('adds inline headers to the request and keeps the caller headers', async () => {
     const native = makeNative();
     const fetchMock = jest.fn().mockResolvedValue({ ok: true });
-    const g = createGeoIPHub({ native, events: null, wrapperName: 'react-native', fetchImpl: () => fetchMock as unknown as typeof fetch });
+    const g = createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native', fetchImpl: () => fetchMock as unknown as typeof fetch });
     await g.fetch('https://api.example.com/v1/pay', { method: 'post', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     expect(native.headers).toHaveBeenCalledWith('https://api.example.com/v1/pay', 'POST');
     expect(fetchMock).toHaveBeenCalledWith('https://api.example.com/v1/pay', {
@@ -267,7 +271,7 @@ describe('fetch', () => {
   it('accepts Headers instances and tuple arrays', async () => {
     const native = makeNative({ headers: jest.fn().mockResolvedValue({}) });
     const fetchMock = jest.fn().mockResolvedValue({ ok: true });
-    const g = createGeoIPHub({ native, events: null, wrapperName: 'react-native', fetchImpl: () => fetchMock as unknown as typeof fetch });
+    const g = createGeoIPHub({ native: asSpec(native), events: null, wrapperName: 'react-native', fetchImpl: () => fetchMock as unknown as typeof fetch });
     await g.fetch('https://x/a', { headers: new Headers({ 'x-a': '1' }) });
     await g.fetch('https://x/b', { headers: [['x-b', '2']] });
     expect(native.headers).toHaveBeenCalledWith('https://x/a', 'GET');
@@ -287,7 +291,7 @@ describe('events', () => {
   it('maps every event type', () => {
     const native = makeNative();
     const ev = makeEvents();
-    const g = createGeoIPHub({ native, events: ev.source, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(native), events: ev.source, wrapperName: 'react-native' });
     const got: unknown[] = [];
     g.addListener('sessionStarted', (p) => got.push(['s', p]));
     g.addListener('blocked', (p) => got.push(['b', p.state]));
@@ -310,7 +314,7 @@ describe('events', () => {
   it('delivers the current decision once to a new decision listener, then changes', async () => {
     const native = makeNative();
     const ev = makeEvents();
-    const g = createGeoIPHub({ native, events: ev.source, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(native), events: ev.source, wrapperName: 'react-native' });
     const states: string[] = [];
     g.addListener('decision', (d) => states.push(d.state));
     expect(states).toEqual([]);
@@ -323,7 +327,7 @@ describe('events', () => {
   it('stops delivering after remove, including the pending replay', async () => {
     const native = makeNative();
     const ev = makeEvents();
-    const g = createGeoIPHub({ native, events: ev.source, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(native), events: ev.source, wrapperName: 'react-native' });
     const cb = jest.fn();
     const sub = g.addListener('decision', cb);
     sub.remove();
@@ -336,7 +340,7 @@ describe('events', () => {
 
   it('isolates a throwing listener', () => {
     const ev = makeEvents();
-    const g = createGeoIPHub({ native: makeNative(), events: ev.source, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(makeNative()), events: ev.source, wrapperName: 'react-native' });
     const second = jest.fn();
     g.addListener('error', () => { throw new Error('host bug'); });
     g.addListener('error', second);
@@ -346,7 +350,7 @@ describe('events', () => {
 
   it('ignores unknown event names', () => {
     const ev = makeEvents();
-    const g = createGeoIPHub({ native: makeNative(), events: ev.source, wrapperName: 'react-native' });
+    const g = createGeoIPHub({ native: asSpec(makeNative()), events: ev.source, wrapperName: 'react-native' });
     const sub = g.addListener('nope' as never, () => {});
     expect(ev.map.size).toBe(0);
     sub.remove();

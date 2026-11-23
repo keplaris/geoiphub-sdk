@@ -1,7 +1,7 @@
 # GeoIPHub Traffic for Kotlin Multiplatform
 
 Status: **beta (0.9.0)**. Artifact `com.geoiphub:traffic-kmp:0.9.0`, package `com.geoiphub.traffic.kmp`.
-Targets: `androidTarget`, `iosArm64`, `iosSimulatorArm64`, `iosX64`. API reference:
+Targets: `androidTarget` (minSdk 23), `iosArm64`, `iosSimulatorArm64`, `iosX64` (iOS 15 or later). API reference:
 `../spec/platforms/kmp.md` (shared concepts in `../spec/SDK-API.md`).
 
 A thin facade over the native SDKs. It adds no detection logic, never retries, never caches and never
@@ -147,7 +147,8 @@ in `native-fake/`, a stand-in with the same public Kotlin API, so the Android co
 `-Pgeoiphub.compileSdk=<level>` overrides `compileSdk` (default 36).
 
 The iOS actual uses a hand-written header for the `GHTraffic` facade
-(`traffic-kmp/src/nativeInterop/cinterop/GHTraffic.h`) so the library builds without the Swift package.
+(`traffic-kmp/src/nativeInterop/cinterop/GHTraffic.h`) so the library builds without the Swift package. Its
+selectors and runtime class name match the header the Swift compiler generates for `GHTraffic` 0.9.0.
 
 ## Licence
 

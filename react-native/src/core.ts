@@ -186,7 +186,7 @@ export function createGeoIPHub(deps: CoreDeps): GeoIPHubApi {
       const given = init?.headers;
       if (given) {
         if (typeof Headers !== 'undefined' && given instanceof Headers) {
-          given.forEach((v, k) => {
+          (given as unknown as { forEach(cb: (v: string, k: string) => void): void }).forEach((v, k) => {
             merged[k] = v;
           });
         } else if (Array.isArray(given)) {

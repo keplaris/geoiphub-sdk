@@ -3,18 +3,18 @@
   "packages": [
     "com.anydesk.anydeskandroid",
     "com.teamviewer.quicksupport.market",
-    "com.teamviewer.host.market",
     "com.teamviewer.teamviewer.market.mobile",
+    "com.teamviewer.host.market",
     "com.carriez.flutter_hbb",
-    "com.rustdesk.rustdesk",
-    "com.splashtop.sos",
-    "com.splashtop.remote.pad.v2",
     "com.realvnc.viewer.android",
     "com.google.chromeremotedesktop",
+    "com.microsoft.rdc.androidx",
     "com.sand.airdroid",
     "com.sand.airmirror",
-    "com.zoho.assist.agent",
-    "com.microsoft.rdc.androidx",
+    "com.splashtop.remote.pad.v2",
+    "com.splashtop.sos",
+    "com.zoho.assist",
+    "com.logmein.rescuemobile",
     "com.remotepc.viewer"
   ]
 }

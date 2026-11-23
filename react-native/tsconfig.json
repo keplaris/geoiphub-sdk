@@ -8,7 +8,7 @@
     "skipLibCheck": true,
     "moduleResolution": "node",
     "jsx": "react-native",
-    "types": ["jest", "react-native"],
+    "types": ["jest", "node", "react-native"],
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
