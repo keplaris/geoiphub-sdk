@@ -70,7 +70,7 @@ describe('GeoIPHub capacitor plugin', () => {
 
   it('forwards start with the app key and options unchanged', async () => {
     native.start.mockResolvedValue(undefined);
-    const options = { inline: { hosts: ['api.example.com'] }, modules: { touchBehaviour: true }, checkTimeoutMs: 3000 };
+    const options = { inline: { hosts: ['api.example.com'] }, modules: { touchBehaviour: true }, checkTimeoutMs: 3000, motionOnCheck: 'never' as const };
     await GeoIPHub.start({ appKey: 'ak_xxxxxxxxxxxxxxxxxxxxxxxx', options });
     expect(native.start).toHaveBeenCalledWith({ appKey: 'ak_xxxxxxxxxxxxxxxxxxxxxxxx', options });
   });

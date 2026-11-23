@@ -10,7 +10,7 @@ API contract is `../spec/SDK-API.md`; this plugin follows `../spec/platforms/cap
 |---|---|
 | Capacitor | 6 or later (Ionic Angular, React and Vue included) |
 | Android | minSdk 23, compileSdk 36; native `com.geoiphub:traffic-android:0.9.0` (exact pin) |
-| iOS | 14 or later; native Swift package `GeoIPHubTraffic` 0.9.0 (exact pin) |
+| iOS | 15 or later; native Swift package `GeoIPHubTraffic` 0.9.0 (exact pin) |
 | Web | no-op, see below |
 
 ## Install

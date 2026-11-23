@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GeoIPHub.Traffic
 {
-    public static partial class GeoIPHub
+    public static partial class GeoIPHubTraffic
     {
         static partial void CreatePlatform(ref INativeBridge nativeBridge, ref IMainThreadDispatcher mainThread)
         {

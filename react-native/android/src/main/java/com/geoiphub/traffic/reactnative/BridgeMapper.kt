@@ -13,6 +13,7 @@ import com.geoiphub.traffic.InlineOptions
 import com.geoiphub.traffic.LogLevel
 import com.geoiphub.traffic.Module
 import com.geoiphub.traffic.Modules
+import com.geoiphub.traffic.MotionOnCheck
 import com.geoiphub.traffic.SdkError
 
 internal object BridgeMapper {
@@ -60,6 +61,9 @@ internal object BridgeMapper {
         val logLevel = (raw["logLevel"] as? String)
             ?.let { s -> LogLevel.values().firstOrNull { wire(it) == s } }
             ?: defaults.logLevel
+        val motionOnCheck = (raw["motionOnCheck"] as? String)
+            ?.let { s -> MotionOnCheck.values().firstOrNull { wire(it) == s } }
+            ?: defaults.motionOnCheck
         val play = (raw["playCloudProjectNumber"] as? Number)?.toLong()?.takeIf { it > 0 } ?: playProjectFallback
         return GeoIPHubOptions(
             collection = collection,
@@ -71,6 +75,7 @@ internal object BridgeMapper {
             modules = modules,
             inline = hosts?.let { InlineOptions(it) },
             checkTimeoutMs = (raw["checkTimeoutMs"] as? Number)?.toLong() ?: defaults.checkTimeoutMs,
+            motionOnCheck = motionOnCheck,
             logLevel = logLevel,
             playCloudProjectNumber = play,
             endpoint = raw["endpoint"] as? String,

@@ -6,7 +6,7 @@ namespace GeoIPHub.Traffic.EditorTools
     {
         internal const string Group = "com.geoiphub";
         internal const string Artifact = "traffic-android";
-        internal const string Coordinate = Group + ":" + Artifact + ":" + GeoIPHub.Version;
+        internal const string Coordinate = Group + ":" + Artifact + ":" + GeoIPHubTraffic.Version;
         internal const string KeepRule = "-keep class com.geoiphub.traffic.unity.** { *; }";
         internal const int MinimumApiLevel = 23;
 

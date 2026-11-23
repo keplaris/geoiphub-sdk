@@ -6,11 +6,24 @@ Status: **beta (0.9.0)**. Outline; the full guide is written in W12.
 
 ```bash
 npm install @geoiphub/traffic-react-native@0.9.0
-npx pod-install   # only while React Native autolinking still needs it; the iOS SDK itself is a Swift package
+cd ios && pod install
 ```
 
+### iOS pod
+
+- The `GeoIPHubTrafficReactNative` pod contains the iOS SDK sources, so `pod install` is the only iOS step. Do not
+  also add the `GeoIPHubTraffic` Swift package to the app target (two SDK copies).
+- The pod needs **iOS 15** or later. React Native 0.76 and later already default to 15.1. On React Native 0.74
+  and 0.75 raise the floor in `ios/Podfile` (`platform :ios, '15.0'`, or set `min_ios_version_supported` to
+  `'15.0'`) and the app target's deployment target, then run `pod install` again.
+- `use_frameworks!` is not required. The pod builds as a static library (the default) and with
+  `use_frameworks! :linkage => :static` or `:dynamic`.
+- No `Info.plist` key and no entitlement are needed.
+
 Expo (development build): add `"plugins": ["@geoiphub/traffic-react-native"]` to `app.json`, then
-`npx expo prebuild`. Expo Go is not supported (no native code).
+`npx expo prebuild`. On Expo SDK 51 also set the iOS deployment target to 15.0 with `expo-build-properties`
+(`["expo-build-properties", { "ios": { "deploymentTarget": "15.0" } }]`); Expo SDK 52 and later already use
+15.1. Expo Go is not supported (no native code).
 
 ## Start and check
 

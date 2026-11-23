@@ -74,7 +74,7 @@ Send `r.token` to your backend and verify it there (`docs/backend/verify-token.m
 
 | Call | Returns | Notes |
 |---|---|---|
-| `start(appKey, options?)` | `void` | Options as in the SDK reference: `collection`, `consentRequired`, `childDirected`, `monitorOnly`, `blockScreen`, `blockScreenText`, `modules`, `inline`, `checkTimeoutMs`, `logLevel`, `playCloudProjectNumber`, `endpoint` |
+| `start(appKey, options?)` | `void` | Options as in the SDK reference: `collection`, `consentRequired`, `childDirected`, `monitorOnly`, `blockScreen`, `blockScreenText`, `modules`, `inline`, `checkTimeoutMs`, `motionOnCheck` (`sensitive` default, `always`, `never`), `logLevel`, `playCloudProjectNumber`, `endpoint` |
 | `stop()` | `void` | Ends the session |
 | `getDecision()` | `Promise<Decision>` | Session decision |
 | `getSessionId()` | `Promise<string \| null>` | |

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace GeoIPHub.Traffic
 {
-    public static partial class GeoIPHub
+    public static partial class GeoIPHubTraffic
     {
         public const string Version = "0.9.0";
         public const string ProtocolVersion = "1.0";

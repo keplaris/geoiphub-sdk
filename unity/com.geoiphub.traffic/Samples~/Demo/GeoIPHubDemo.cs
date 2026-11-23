@@ -13,25 +13,25 @@ namespace GeoIPHubDemo
 
         void Awake()
         {
-            GeoIPHub.Start(appKey, new GeoIPHubOptions
+            GeoIPHubTraffic.Start(appKey, new GeoIPHubOptions
             {
                 Inline = new InlineOptions("api.example.com"),
                 LogLevel = LogLevel.Info
             });
-            GeoIPHub.SessionStarted += id => Debug.Log("GeoIPHub session " + id);
-            GeoIPHub.DecisionChanged += d => Debug.Log("GeoIPHub decision " + d.State + " (" + d.Mode + ")");
-            GeoIPHub.Blocked += d => Debug.LogWarning("GeoIPHub blocked this session");
-            GeoIPHub.Error += e => Debug.LogWarning("GeoIPHub " + e);
+            GeoIPHubTraffic.SessionStarted += id => Debug.Log("GeoIPHub session " + id);
+            GeoIPHubTraffic.DecisionChanged += d => Debug.Log("GeoIPHub decision " + d.State + " (" + d.Mode + ")");
+            GeoIPHubTraffic.Blocked += d => Debug.LogWarning("GeoIPHub blocked this session");
+            GeoIPHubTraffic.Error += e => Debug.LogWarning("GeoIPHub " + e);
         }
 
         void OnDestroy()
         {
-            GeoIPHub.Stop();
+            GeoIPHubTraffic.Stop();
         }
 
         public async void OnBuyPressed()
         {
-            CheckResult r = await GeoIPHub.CheckAsync("test_allow", "demo-nonce-1");
+            CheckResult r = await GeoIPHubTraffic.CheckAsync("test_allow", "demo-nonce-1");
             if (r.Action == Action.Block)
             {
                 Debug.LogWarning("Purchase blocked");
@@ -42,7 +42,7 @@ namespace GeoIPHubDemo
 
         public void OnLoginPressed()
         {
-            GeoIPHub.Check("test_challenge", r => Debug.Log("Login verdict " + r.Verdict + ", score " + r.Score));
+            GeoIPHubTraffic.Check("test_challenge", r => Debug.Log("Login verdict " + r.Verdict + ", score " + r.Score));
         }
 
         async Task Purchase(string verdictToken)
@@ -51,7 +51,7 @@ namespace GeoIPHubDemo
             {
                 request.downloadHandler = new DownloadHandlerBuffer();
                 if (verdictToken != null) request.SetRequestHeader("X-Verdict-Token", verdictToken);
-                foreach (var header in GeoIPHub.Headers(apiUrl, "POST")) request.SetRequestHeader(header.Key, header.Value);
+                foreach (var header in GeoIPHubTraffic.Headers(apiUrl, "POST")) request.SetRequestHeader(header.Key, header.Value);
                 var operation = request.SendWebRequest();
                 while (!operation.isDone) await Task.Yield();
                 Debug.Log("Purchase answered " + request.responseCode);

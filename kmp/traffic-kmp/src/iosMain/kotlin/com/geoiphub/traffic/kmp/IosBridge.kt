@@ -17,6 +17,12 @@ internal class IosBridge private constructor() : NativeBridge {
 
         fun createOrNull(): NativeBridge? =
             if (NSClassFromString(RUNTIME_NAME) != null || NSClassFromString(PLAIN_NAME) != null) IosBridge() else null
+
+        fun setLocation(location: HostLocation?) {
+            if (createOrNull() == null) return
+            @Suppress("UNCHECKED_CAST")
+            GHTraffic.setLocation(Wire.location(location) as Map<Any?, *>?)
+        }
     }
 
     override fun setWrapper(name: String, version: String) = GHTraffic.setWrapperWithName(name, version)

@@ -10,6 +10,7 @@ import com.geoiphub.traffic.InlineOptions
 import com.geoiphub.traffic.LogLevel
 import com.geoiphub.traffic.Module
 import com.geoiphub.traffic.Modules
+import com.geoiphub.traffic.MotionOnCheck
 import com.geoiphub.traffic.SdkError
 import java.util.Locale
 import com.geoiphub.traffic.Collection as GHCollection
@@ -28,6 +29,7 @@ internal object Bridge {
             modules = modules(m["modules"], d.modules),
             inline = inline(m["inline"]),
             checkTimeoutMs = (m["checkTimeoutMs"] as? Number)?.toLong() ?: d.checkTimeoutMs,
+            motionOnCheck = enumOf<MotionOnCheck>(m["motionOnCheck"]) ?: d.motionOnCheck,
             logLevel = enumOf<LogLevel>(m["logLevel"]) ?: d.logLevel,
             playCloudProjectNumber = (m["playCloudProjectNumber"] as? Number)?.toLong(),
             endpoint = m["endpoint"] as? String,

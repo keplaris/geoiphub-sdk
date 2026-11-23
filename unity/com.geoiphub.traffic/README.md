@@ -10,11 +10,11 @@ namespace MyGame
 
     public sealed class Bootstrap : UnityEngine.MonoBehaviour
     {
-        void Awake() => GeoIPHub.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
+        void Awake() => GeoIPHubTraffic.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
 
         async void OnBuyPressed()
         {
-            var r = await GeoIPHub.CheckAsync("payment");
+            var r = await GeoIPHubTraffic.CheckAsync("payment");
             if (r.Action == Action.Block) return;
         }
     }

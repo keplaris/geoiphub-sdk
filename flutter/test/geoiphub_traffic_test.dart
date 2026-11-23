@@ -103,6 +103,7 @@ void main() {
         },
         'inline': null,
         'checkTimeoutMs': 2500,
+        'motionOnCheck': 'sensitive',
         'logLevel': 'warn',
         'playCloudProjectNumber': null,
         'endpoint': null,
@@ -123,6 +124,7 @@ void main() {
           modules: Modules(motion: false, touchBehaviour: true),
           inline: InlineOptions(hosts: <String>['api.example.com', '*.example.org']),
           checkTimeout: Duration(seconds: 4),
+          motionOnCheck: MotionOnCheck.always,
           logLevel: LogLevel.debug,
           playCloudProjectNumber: 123456789012,
           endpoint: 'wss://staging.example.com',
@@ -148,6 +150,7 @@ void main() {
         'hosts': <Object?>['api.example.com', '*.example.org'],
       });
       expect(options['checkTimeoutMs'], 4000);
+      expect(options['motionOnCheck'], 'always');
       expect(options['logLevel'], 'debug');
       expect(options['playCloudProjectNumber'], 123456789012);
       expect(options['endpoint'], 'wss://staging.example.com');
@@ -172,8 +175,8 @@ void main() {
       expect(args['action'], 'login');
       expect(args['nonce'], 'n-123');
       expect(args['timeoutMs'], 1500);
-      expect(r.action, Action.allow);
-      expect(r.decided, Action.block);
+      expect(r.action, GeoIPHubAction.allow);
+      expect(r.decided, GeoIPHubAction.block);
       expect(r.verdict, Verdict.block);
       expect(r.mode, Mode.monitor);
       expect(r.score, 81);
@@ -223,7 +226,7 @@ void main() {
     test('fails open on a platform exception', () async {
       answer((_) => throw const PlatformException(code: 'internal', message: 'boom'));
       final r = await GeoIPHub.check('login');
-      expect(r.action, Action.allow);
+      expect(r.action, GeoIPHubAction.allow);
       expect(r.failOpen, true);
       expect(r.token, isNull);
       expect(r.scamRisk, ScamRisk.none);
@@ -240,7 +243,7 @@ void main() {
 
     test('fails open with unsupported_platform when the plugin is missing', () async {
       final r = await GeoIPHub.check('login');
-      expect(r.action, Action.allow);
+      expect(r.action, GeoIPHubAction.allow);
       expect(r.failOpen, true);
       expect(r.error!.code, ErrorCode.unsupportedPlatform);
     });
@@ -260,7 +263,7 @@ void main() {
       await GeoIPHub.start('ak_test_abcdefghijklmnopqrstuvwx');
       final r = await GeoIPHub.check('login');
       final d = await GeoIPHub.decision();
-      expect(r.action, Action.allow);
+      expect(r.action, GeoIPHubAction.allow);
       expect(r.error!.code, ErrorCode.unsupportedPlatform);
       expect(d.state, DecisionState.allow);
       expect(d.failOpen, true);
@@ -289,7 +292,7 @@ void main() {
       final d = await GeoIPHub.decision();
       expect(d.state, DecisionState.block);
       expect(d.enforced, true);
-      expect(d.decided, Action.block);
+      expect(d.decided, GeoIPHubAction.block);
       expect(d.mode, Mode.enforce);
       expect(d.verdict, Verdict.block);
       expect(d.failOpen, false);

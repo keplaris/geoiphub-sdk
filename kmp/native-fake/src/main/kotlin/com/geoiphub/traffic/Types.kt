@@ -23,6 +23,7 @@ data class GeoIPHubOptions(
     val modules: Modules = Modules(),
     val inline: InlineOptions? = null,
     val checkTimeoutMs: Long = 2500,
+    val motionOnCheck: MotionOnCheck = MotionOnCheck.SENSITIVE,
     val logLevel: LogLevel = LogLevel.WARN,
     val playCloudProjectNumber: Long? = null,
     val endpoint: String? = null,
@@ -36,6 +37,7 @@ data class Modules(
     val remoteAccessQuery: Boolean = false, val hostLocation: Boolean = false,
 )
 
+enum class MotionOnCheck { SENSITIVE, ALWAYS, NEVER }
 enum class Module { SCAM, INPUT, MOTION, NETWORK_PROBES, ATTESTATION, TOUCH_BEHAVIOUR, ACCESSIBILITY_SUMMARY, REMOTE_ACCESS_QUERY, HOST_LOCATION }
 data class InlineOptions(val hosts: List<String>)
 data class BlockScreenText(val title: String, val message: String)

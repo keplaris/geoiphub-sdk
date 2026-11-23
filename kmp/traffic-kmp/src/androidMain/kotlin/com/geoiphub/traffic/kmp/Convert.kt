@@ -10,6 +10,7 @@ import com.geoiphub.traffic.InlineOptions as NInlineOptions
 import com.geoiphub.traffic.LogLevel as NLogLevel
 import com.geoiphub.traffic.Module as NModule
 import com.geoiphub.traffic.Modules as NModules
+import com.geoiphub.traffic.MotionOnCheck as NMotionOnCheck
 import com.geoiphub.traffic.SdkError as NSdkError
 
 internal object Convert {
@@ -34,6 +35,7 @@ internal object Convert {
         ),
         inline = o.inline?.let { NInlineOptions(it.hosts.toList()) },
         checkTimeoutMs = o.checkTimeoutMs,
+        motionOnCheck = NMotionOnCheck.valueOf(o.motionOnCheck.name),
         logLevel = NLogLevel.valueOf(o.logLevel.name),
         playCloudProjectNumber = o.playCloudProjectNumber,
         endpoint = o.endpoint,

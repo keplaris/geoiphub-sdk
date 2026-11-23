@@ -13,9 +13,21 @@ internal object Wire {
         map["modules"] = modules(o.modules)
         o.inline?.let { map["inline"] = mapOf("hosts" to it.hosts.toList()) }
         map["checkTimeoutMs"] = o.checkTimeoutMs
+        map["motionOnCheck"] = o.motionOnCheck.wire
         map["logLevel"] = o.logLevel.wire
         o.playCloudProjectNumber?.let { map["playCloudProjectNumber"] = it }
         o.endpoint?.let { map["endpoint"] = it }
+        return map
+    }
+
+    fun location(l: HostLocation?): Map<String, Any?>? {
+        if (l == null) return null
+        val map = LinkedHashMap<String, Any?>()
+        map["latitude"] = l.latitude
+        map["longitude"] = l.longitude
+        l.accuracy?.let { map["accuracy"] = it }
+        l.timestampMs?.let { map["timestampMs"] = it }
+        map["mock"] = l.mock
         return map
     }
 

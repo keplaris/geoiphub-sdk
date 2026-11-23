@@ -7,7 +7,7 @@ namespace GeoIPHub.Traffic.EditorTools
     internal static class XcodeSwiftPackage
     {
         internal const string Repository = "https://github.com/keplaris/geoiphub-sdk.git";
-        internal const string PackageVersion = GeoIPHub.Version;
+        internal const string PackageVersion = GeoIPHubTraffic.Version;
         internal const string Product = "GeoIPHubTraffic";
         internal const int MinimumObjectVersion = 54;
         internal static readonly System.Version MinimumIos = new System.Version(15, 0);

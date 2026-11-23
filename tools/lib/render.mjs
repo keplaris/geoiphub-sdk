@@ -83,7 +83,7 @@ export function renderPlay(map, opts) {
   lines.push("Section answers:", "");
   lines.push("- Does your app collect or share any of the required user data types? **Yes**");
   lines.push("- Is all of the user data collected by your app encrypted in transit? **Yes**");
-  lines.push("- Do you provide a way for users to request that their data is deleted? Answer for your own app. Raw SDK data is deleted after 30 days.");
+  lines.push(`- Do you provide a way for users to request that their data is deleted? Answer for your own app. Raw SDK session data: ${map.retention_classes["session-history"]}`);
   lines.push("", "Data types to declare:", "");
   lines.push("| Data type | Collected | Shared | Processed ephemerally | Required or optional | Purposes | Fields |", "|---|---|---|---|---|---|---|");
   for (const [cat, list] of [...byCat.entries()].sort()) {

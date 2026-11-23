@@ -14,6 +14,7 @@ import com.geoiphub.traffic.GeoIPHubListener;
 import com.geoiphub.traffic.GeoIPHubOptions;
 import com.geoiphub.traffic.InlineOptions;
 import com.geoiphub.traffic.LogLevel;
+import com.geoiphub.traffic.MotionOnCheck;
 import com.geoiphub.traffic.Module;
 import com.geoiphub.traffic.Modules;
 import com.geoiphub.traffic.SdkError;
@@ -242,6 +243,7 @@ public final class GHTrafficUnityBridge {
                 parseModules(o.optJSONObject("modules")),
                 inline,
                 o.optLong("checkTimeoutMs", 2500L),
+                motionOnCheckFrom(o.optString("motionOnCheck", "sensitive")),
                 logLevelFrom(o.optString("logLevel", "warn")),
                 project,
                 nullableString(o, "endpoint"),
@@ -260,6 +262,17 @@ public final class GHTrafficUnityBridge {
                 o.optBoolean("accessibilitySummary", false),
                 o.optBoolean("remoteAccessQuery", false),
                 o.optBoolean("hostLocation", false));
+    }
+
+    static MotionOnCheck motionOnCheckFrom(String value) {
+        switch (value) {
+            case "always":
+                return MotionOnCheck.ALWAYS;
+            case "never":
+                return MotionOnCheck.NEVER;
+            default:
+                return MotionOnCheck.SENSITIVE;
+        }
     }
 
     static LogLevel logLevelFrom(String value) {

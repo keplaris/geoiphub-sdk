@@ -12,22 +12,22 @@ namespace GeoIPHub.Traffic.Tests
         {
             bridge = new FakeBridge();
             main = new QueueDispatcher();
-            GeoIPHub.InstallForTests(bridge, main);
-            GeoIPHub.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
+            GeoIPHubTraffic.InstallForTests(bridge, main);
+            GeoIPHubTraffic.Start("ak_xxxxxxxxxxxxxxxxxxxxxxxx");
             main.Drain();
         }
 
         [TearDown]
         public void TearDown()
         {
-            GeoIPHub.InstallForTests(null, null);
+            GeoIPHubTraffic.InstallForTests(null, null);
         }
 
         [Test]
         public void SessionStartedIsRaised()
         {
             string id = null;
-            GeoIPHub.SessionStarted += s => id = s;
+            GeoIPHubTraffic.SessionStarted += s => id = s;
             bridge.Emit("sessionStarted", "{\"sessionId\":\"6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab\"}");
             Assert.IsNull(id);
             main.Drain();
@@ -39,7 +39,7 @@ namespace GeoIPHub.Traffic.Tests
         {
             int calls = 0;
             Decision last = null;
-            GeoIPHub.DecisionChanged += d =>
+            GeoIPHubTraffic.DecisionChanged += d =>
             {
                 calls++;
                 last = d;
@@ -57,9 +57,9 @@ namespace GeoIPHub.Traffic.Tests
         [Test]
         public void DecisionChangedDoesNotReplayBeforeStart()
         {
-            GeoIPHub.InstallForTests(bridge, main);
+            GeoIPHubTraffic.InstallForTests(bridge, main);
             int calls = 0;
-            GeoIPHub.DecisionChanged += d => calls++;
+            GeoIPHubTraffic.DecisionChanged += d => calls++;
             main.Drain();
             Assert.AreEqual(0, calls);
         }
@@ -69,9 +69,9 @@ namespace GeoIPHub.Traffic.Tests
         {
             int calls = 0;
             System.Action<Decision> listener = d => calls++;
-            GeoIPHub.DecisionChanged += listener;
+            GeoIPHubTraffic.DecisionChanged += listener;
             main.Drain();
-            GeoIPHub.DecisionChanged -= listener;
+            GeoIPHubTraffic.DecisionChanged -= listener;
             bridge.Emit("decision", Samples.BlockedDecision);
             main.Drain();
             Assert.AreEqual(1, calls);
@@ -81,7 +81,7 @@ namespace GeoIPHub.Traffic.Tests
         public void BlockedIsRaised()
         {
             Decision got = null;
-            GeoIPHub.Blocked += d => got = d;
+            GeoIPHubTraffic.Blocked += d => got = d;
             bridge.Emit("blocked", Samples.BlockedDecision);
             main.Drain();
             Assert.AreEqual(DecisionState.Block, got.State);
@@ -92,7 +92,7 @@ namespace GeoIPHub.Traffic.Tests
         public void CheckCompletedIsRaised()
         {
             CheckResult got = null;
-            GeoIPHub.CheckCompleted += r => got = r;
+            GeoIPHubTraffic.CheckCompleted += r => got = r;
             bridge.Emit("checkCompleted", Samples.MonitorCheck);
             main.Drain();
             Assert.AreEqual(81, got.Score);
@@ -116,7 +116,7 @@ namespace GeoIPHub.Traffic.Tests
                 ErrorCode.Internal
             };
             SdkError got = null;
-            GeoIPHub.Error += e => got = e;
+            GeoIPHubTraffic.Error += e => got = e;
             for (int i = 0; i < wire.Length; i++)
             {
                 bridge.Emit("error", "{\"code\":\"" + wire[i] + "\",\"message\":\"m\",\"retryable\":true}");
@@ -131,8 +131,8 @@ namespace GeoIPHub.Traffic.Tests
         public void UnknownAndBrokenEventsAreIgnored()
         {
             bool raised = false;
-            GeoIPHub.SessionStarted += s => raised = true;
-            GeoIPHub.Error += e => raised = true;
+            GeoIPHubTraffic.SessionStarted += s => raised = true;
+            GeoIPHubTraffic.Error += e => raised = true;
             bridge.Emit("somethingNew", "{}");
             bridge.Emit("sessionStarted", "{}");
             bridge.Emit("error", "broken");

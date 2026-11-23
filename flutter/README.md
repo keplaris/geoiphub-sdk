@@ -6,7 +6,7 @@ iOS SDKs and maps the types; it adds no detection or scoring logic of its own.
 - Package: `geoiphub_traffic: 0.9.0`
 - Flutter 3.22 or later, Dart 3.4 or later
 - Android: minSdk 23, compileSdk 36. Pins `com.geoiphub:traffic-android:0.9.0`
-- iOS: 14 or later. Pins the `GeoIPHubTraffic` Swift package 0.9.0
+- iOS: 15 or later. Pins the `GeoIPHubTraffic` Swift package 0.9.0
 - Web and desktop: every call is a no-op and checks return `allow` with error `unsupported_platform`
 
 API reference: `../spec/platforms/flutter.md` and `../spec/SDK-API.md`.
@@ -48,7 +48,7 @@ No entitlement and no `Info.plist` key are needed.
 Call `start` once, as early as possible:
 
 ```dart
-import 'package:flutter/widgets.dart' hide Action;
+import 'package:flutter/widgets.dart';
 import 'package:geoiphub_traffic/geoiphub_traffic.dart';
 
 void main() {
@@ -61,8 +61,8 @@ void main() {
 }
 ```
 
-The plugin's `Action` enum has the same name as a Flutter widgets class. Hide one of them
-(`import 'package:flutter/material.dart' hide Action;`) or import the plugin with a prefix.
+The action enum is called `GeoIPHubAction`, so it does not clash with Flutter's `Action` widget class and
+no `hide` or import prefix is needed.
 
 ## Check a moment
 
@@ -70,7 +70,7 @@ The plugin's `Action` enum has the same name as a Flutter widgets class. Hide on
 Future<void> signUp() async {
   final nonce = await api.signupNonce();
   final r = await GeoIPHub.check('signup', nonce: nonce);
-  if (r.action == Action.block) return showBlocked();
+  if (r.action == GeoIPHubAction.block) return showBlocked();
   await api.signUp(verdictToken: r.token);
 }
 ```
