@@ -1,6 +1,6 @@
 import Foundation
 
-struct AppIdentity: Sendable, Equatable {
+struct AppIdentity: Sendable {
     var bundleId: String
     var version: String
     var build: String?
@@ -11,7 +11,7 @@ struct AppIdentity: Sendable, Equatable {
     var aaEntitled: Bool?
 }
 
-struct WrapperInfo: Sendable, Equatable {
+struct WrapperInfo: Sendable {
     var name: String
     var version: String
 
@@ -178,14 +178,14 @@ enum Wire {
     }
 }
 
-struct ServerDecision: Equatable {
+struct ServerDecision {
     var applied: Action
     var decided: Action?
     var mode: Mode?
     var verdict: Verdict?
 }
 
-struct ServerVerdict: Equatable {
+struct ServerVerdict {
     var id: String
     var applied: Action
     var decided: Action
@@ -199,7 +199,7 @@ struct ServerVerdict: Equatable {
     var exp: Int64
 }
 
-struct ServerToken: Equatable {
+struct ServerToken {
     var id: String
     var token: String
     var exp: Int64
@@ -217,13 +217,13 @@ enum ServerErrorCode: String {
     case unknown
 }
 
-struct ServerError: Equatable {
+struct ServerError {
     var code: ServerErrorCode
     var id: String?
     var retryMs: Int64?
 }
 
-enum ServerMessage: Equatable {
+enum ServerMessage {
     case welcome(sid: String, nonce: String, serverTimeMs: Int64)
     case ping(n: Int64, serverTimeMs: Int64?)
     case cfg(RemoteConfig)

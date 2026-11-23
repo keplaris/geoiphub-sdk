@@ -37,17 +37,19 @@ extension Engine {
     func pollTargets() -> (ids: [String], waitMs: Int)? {
         guard let s = session else { return nil }
         let t = now
-        let open = pending.values
-            .filter { $0.state == .sent && $0.preparedSid == s.sid && $0.sentGeneration == linkGeneration && $0.deadline > t }
-            .sorted { ($0.deadline, $0.id) < ($1.deadline, $1.id) }
-            .prefix(Engine.pollMaxIds)
-        var left = open.map { $0.deadline.timeIntervalSince(t) }.max() ?? 0
-        let wantDecision = !s.decided && decisionDeadline != nil
-        if wantDecision, let d = decisionDeadline { left = max(left, d.timeIntervalSince(t)) }
-        guard !open.isEmpty || wantDecision else { return nil }
-        let ms = Int((min(Engine.pollMaxWait, left) * 1000).rounded(.down))
+        var ids: [String] = []
+        var left: TimeInterval = 0
+        for id in pending.keys.sorted() where ids.count < Engine.pollMaxIds {
+            guard let p = pending[id], p.state == .sent, p.preparedSid == s.sid, p.sentGeneration == linkGeneration else { continue }
+            let l = p.deadline.timeIntervalSince(t)
+            guard l > 0 else { continue }
+            ids.append(id)
+            left = max(left, l)
+        }
+        if !s.decided, let d = decisionDeadline { left = max(left, d.timeIntervalSince(t)) } else if ids.isEmpty { return nil }
+        let ms = Int(min(Engine.pollMaxWait, left) * 1000)
         guard ms > 0 else { return nil }
-        return (open.map { $0.id }, ms)
+        return (ids, ms)
     }
 
     func maybePoll() {

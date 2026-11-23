@@ -193,7 +193,8 @@ extension Engine {
 
     func resendPending() {
         guard let s = session else { return }
-        for p in pending.values.sorted(by: { $0.id < $1.id }) {
+        for id in pending.keys.sorted() {
+            guard let p = pending[id] else { continue }
             switch p.state {
             case .waiting:
                 prepare(p)

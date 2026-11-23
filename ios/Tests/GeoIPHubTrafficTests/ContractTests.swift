@@ -152,7 +152,7 @@ final class ContractTests: XCTestCase {
             "thumbprint": ["x": "f4O3FggEYRaBsJp8JYxyRfZLUMiSCfUz1HuZbHIIO_A", "y": "89i81Kv0nxIVPIm0beinLayOWGITY-jlH1IohHKahyY",
                            "value": .string(Crypto.jwkThumbprint(x: "f4O3FggEYRaBsJp8JYxyRfZLUMiSCfUz1HuZbHIIO_A", y: "89i81Kv0nxIVPIm0beinLayOWGITY-jlH1IohHKahyY"))],
         ]
-        try? jsonVectors.encoded(sorted: true).write(to: Repo.contractOut.appendingPathComponent("derived.vectors"), atomically: true, encoding: .utf8)
+        try? jsonVectors.encoded().write(to: Repo.contractOut.appendingPathComponent("derived.vectors"), atomically: true, encoding: .utf8)
         XCTAssertEqual(Crypto.jwkThumbprint(x: "f4O3FggEYRaBsJp8JYxyRfZLUMiSCfUz1HuZbHIIO_A", y: "89i81Kv0nxIVPIm0beinLayOWGITY-jlH1IohHKahyY"),
                        "KLoiuHVeq57oGDth7buOsPcqnu7Ut0_CSh9rm0kkEbU")
         XCTAssertEqual(GeoIPHub.accountHash(appKey: testKey, accountId: "user-42"), Crypto.accountHash(appKey: testKey, accountId: "user-42"))

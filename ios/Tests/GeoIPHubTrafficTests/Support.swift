@@ -40,7 +40,7 @@ enum Repo {
 
     static func writeContract(_ name: String, schema: String, _ value: JSON) {
         let body: JSON = ["schema": .string(schema), "value": value]
-        try? body.encoded(sorted: true).write(to: contractOut.appendingPathComponent(name + ".json"), atomically: true, encoding: .utf8)
+        try? body.encoded().write(to: contractOut.appendingPathComponent(name + ".json"), atomically: true, encoding: .utf8)
     }
 }
 
@@ -381,3 +381,14 @@ final class Harness {
         return nil
     }
 }
+
+protocol ReflectionEquatable: Equatable {}
+extension ReflectionEquatable {
+    public static func == (a: Self, b: Self) -> Bool { String(reflecting: a) == String(reflecting: b) }
+}
+extension ServerMessage: ReflectionEquatable {}
+extension ServerDecision: ReflectionEquatable {}
+extension ServerVerdict: ReflectionEquatable {}
+extension ServerToken: ReflectionEquatable {}
+extension ServerError: ReflectionEquatable {}
+extension StunServer: ReflectionEquatable {}

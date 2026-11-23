@@ -15,3 +15,5 @@ xcrun --sdk iphoneos clang -target arm64-apple-ios15.0 -dynamiclib "$O" -o "$DD/
 xcrun strip -x "$DD/libGeoIPHubTraffic.dylib"
 read -r TEXT DATA _ < <(xcrun size "$DD/libGeoIPHubTraffic.dylib" | tail -1)
 echo "arm64 ${OPT:--Osize}: __TEXT $TEXT + __DATA $DATA = $((TEXT + DATA)) bytes (file $(stat -f%z "$DD/libGeoIPHubTraffic.dylib"))"
+SECT=$(xcrun size -m "$DD/libGeoIPHubTraffic.dylib" | awk '/Section/ {s += $NF} END {print s}')
+echo "arm64 ${OPT:--Osize}: sections $SECT bytes (__text $(xcrun size -m "$DD/libGeoIPHubTraffic.dylib" | awk '/Section __text:/ {print $NF}'))"

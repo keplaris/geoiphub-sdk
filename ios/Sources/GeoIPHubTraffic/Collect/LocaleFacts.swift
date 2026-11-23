@@ -1,7 +1,7 @@
 import CoreLocation
 import Foundation
 
-struct LocaleFacts: Equatable, Sendable {
+struct LocaleFacts: Sendable {
     var tz: String
     var tzOffsetMin: Int
     var langs: [String]
@@ -31,7 +31,7 @@ struct LocaleFacts: Equatable, Sendable {
     }
 }
 
-struct HostLocation: Equatable, Sendable {
+struct HostLocation: Sendable {
     var lat: Double
     var lon: Double
     var accuracy: Double?

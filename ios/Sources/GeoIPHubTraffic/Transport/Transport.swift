@@ -28,7 +28,7 @@ protocol Transport: AnyObject {
     func close()
 }
 
-struct Endpoints: Equatable, Sendable {
+struct Endpoints: Sendable {
     var socket: URL
     var batch: URL
 

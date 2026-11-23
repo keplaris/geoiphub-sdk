@@ -54,7 +54,7 @@ struct SessionState {
     var lockSet: Bool??
 }
 
-struct ProbeFacts: Equatable {
+struct ProbeFacts {
     var pin: PinResult?
     var dns: DnsResult?
     var v4: Bool??

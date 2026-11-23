@@ -3,7 +3,7 @@ import MachO
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
-struct InputFacts: Equatable, Sendable {
+struct InputFacts: Sendable {
     var total = 0
     var injected = 0
     var taps = 0
@@ -29,7 +29,7 @@ struct InputFacts: Equatable, Sendable {
     }
 }
 
-struct FieldFacts: Equatable, Sendable {
+struct FieldFacts: Sendable {
     var marked: Int
     var pastes: Int
     var dwell: TimeInterval

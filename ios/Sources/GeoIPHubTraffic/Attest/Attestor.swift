@@ -2,7 +2,7 @@ import DeviceCheck
 import Foundation
 import LocalAuthentication
 
-struct AttestationResult: Equatable, Sendable {
+struct AttestationResult: Sendable {
     var keyId: String?
     var attestation: String?
     var assertion: String?
