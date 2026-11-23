@@ -2,7 +2,7 @@
 
 Swift Package Manager, from the repository root `Package.swift`: product `GeoIPHubTraffic`, module
 `GeoIPHubTraffic`. The integrity module `GeoIPHubIntegrity` is a binary target added by the release
-workflow. iOS 14+, Swift 5.9+ language mode, builds clean under Swift 6 strict concurrency. No CocoaPods.
+workflow. iOS 15+, Swift 5.9+ language mode, builds clean under Swift 6 strict concurrency. No CocoaPods.
 
 ```swift
 import GeoIPHubTraffic
@@ -61,11 +61,13 @@ public struct GeoIPHubOptions: Sendable {
     public var modules = Modules()
     public var inline: InlineOptions? = nil
     public var checkTimeout: TimeInterval = 2.5
+    public var motionOnCheck: MotionOnCheck = .sensitive
     public var logLevel: LogLevel = .warn
     public var endpoint: URL? = nil
     public var callbackQueue: DispatchQueue = .main
     public init()
 }
+public enum MotionOnCheck: String, Sendable, CaseIterable { case sensitive, always, never }
 public struct Modules: Sendable {
     public var scam = true, input = true, motion = true, networkProbes = true, attestation = true
     public var touchBehaviour = false, hostLocation = false
@@ -78,6 +80,19 @@ Listener methods have empty default implementations in an extension. `accessibil
 `ScamRisk`, `DecisionState` are `String`-backed enums with the wire values; `Decision`, `CheckResult`,
 `SdkError` are `Sendable` structs with the fields of `../SDK-API.md` (camelCase, `tokenExpiresAt: Date?`,
 `ErrorCode` enum). `protect` is a no-op on iOS.
+
+`check()` latency: by default `check` is sent at once with the cached facts and the attestation (the App Attest
+key is prepared at `start`). A motion window (1.0 s, hard cap 1.5 s, in parallel with attestation) runs only when
+`motionOnCheck` is `.always`, or `.sensitive` (default) and the action is `payment`, `transfer`, `payee_add`,
+`withdrawal` or `password_reset`; the check is sent when both finish or the cap hits. `.never`, or
+`modules.motion = false`, never waits for motion.
+
+HTTPS fallback: when a batch response has no decision, or a `check`, `link` or `inline` is still open, the SDK
+sends a batch with one `poll` (open ids, `w` = the time left, at most 2,000 ms). One poll in flight, 250 ms after
+an empty answer, none once nothing is open or the timeouts passed. The first `decision` per session is kept.
+
+The integrity module is found with `NSClassFromString("GHIntegrity")`; its version accessor is
+`+ (NSString *)moduleVersion` (not `+version`, which clashes with `+[NSObject version]`).
 
 ## Objective-C facade (required)
 
@@ -96,6 +111,7 @@ handler methods and `NSDictionary` results:
     @objc public static func identify(accountId: String?)
     @objc public static func setConsent(_ granted: Bool)
     @objc public static func setModuleEnabled(_ module: String, enabled: Bool)
+    @objc public static func setLocation(_ location: [String: Any]?)
     @objc public static func headers(url: String, method: String) -> [String: String]
     @objc public static func linkToken(completion: @escaping (String?) -> Void)
     @objc public static func showBlockScreen()
@@ -104,7 +120,10 @@ handler methods and `NSDictionary` results:
 }
 ```
 
-Dictionary keys and values are exactly the JSON names of `../wrapper-bridge.md`.
+Dictionary keys and values are exactly the JSON names of `../wrapper-bridge.md`. `start` options take
+`motionOnCheck` as `"sensitive"`, `"always"` or `"never"`. `setLocation` takes `latitude`, `longitude` (degrees,
+required), `accuracy` (metres), `timestampMs` (epoch ms, default now) and `mock` (Bool), the names of the wrapper
+bridge and the React Native spec; `nil` clears the location, an invalid dictionary is treated as `nil`.
 
 ## Example
 
