@@ -53,7 +53,7 @@ The attack simulator app is planned and not in 0.9.0.
 
 Lives in the private repository `geoiphub-sdk-integrity` (sibling folder), published as
 `com.geoiphub:traffic-integrity`. The open module has **no compile-time dependency** on it: it calls
-`com.geoiphub.traffic.integrity.Integrity` by reflection (`version(): String`,
+`com.geoiphub.traffic.integrity.Integrity` by reflection (`moduleVersion(): String`,
 `run(context, set, paramsJson): String`), whose JSON result must match
 `protocol/schemas/client/fp.schema.json#/$defs/integrity`. Missing class → `integrity_local: null`.
 

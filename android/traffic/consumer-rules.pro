@@ -1,4 +1,4 @@
--keep class com.geoiphub.traffic.integrity.Integrity { public static *** version(); public static *** run(android.content.Context, java.lang.String, java.lang.String); }
+-keep class com.geoiphub.traffic.integrity.Integrity { public static *** moduleVersion(); public static *** run(android.content.Context, java.lang.String, java.lang.String); }
 -keep class com.geoiphub.traffic.internal.block.BlockActivity
 -dontwarn com.google.android.play.core.integrity.**
 -dontwarn com.google.android.gms.tasks.**

@@ -25,7 +25,7 @@ internal class IntegrityBridge(
 
     private fun load(): String? = try {
         val c = Class.forName(className)
-        val v = c.getMethod("version").invoke(null) as? String
+        val v = c.getMethod("moduleVersion").invoke(null) as? String
         if (v == null || !SEMVER.matches(v)) {
             null
         } else if (!compatible(v, sdkVersion)) {
