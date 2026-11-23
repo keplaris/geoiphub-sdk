@@ -14,6 +14,7 @@ class WireTest {
         assertEquals(false, m["consentRequired"])
         assertEquals(2500L, m["checkTimeoutMs"])
         assertEquals("warn", m["logLevel"])
+        assertEquals("sensitive", m["motionOnCheck"])
         assertFalse(m.containsKey("inline"))
         assertFalse(m.containsKey("endpoint"))
         assertEquals(
@@ -34,7 +35,7 @@ class WireTest {
                 blockScreen = true, blockScreenText = BlockScreenText("T", "M"),
                 modules = Modules(touchBehaviour = true, scam = false),
                 inline = InlineOptions(listOf("api.example.com", "*.example.org")), checkTimeoutMs = 4000,
-                logLevel = LogLevel.DEBUG, playCloudProjectNumber = 123456789012, endpoint = "wss://staging.example.com",
+                motionOnCheck = MotionOnCheck.NEVER, logLevel = LogLevel.DEBUG, playCloudProjectNumber = 123456789012, endpoint = "wss://staging.example.com",
             ),
         )
         assertEquals("strict", m["collection"])
@@ -42,6 +43,7 @@ class WireTest {
         assertEquals(mapOf("hosts" to listOf("api.example.com", "*.example.org")), m["inline"])
         assertEquals(123456789012L, m["playCloudProjectNumber"])
         assertEquals("debug", m["logLevel"])
+        assertEquals("never", m["motionOnCheck"])
         assertEquals("wss://staging.example.com", m["endpoint"])
         val modules = m["modules"] as Map<*, *>
         assertEquals(true, modules["touchBehaviour"])
@@ -114,5 +116,18 @@ class WireTest {
         )
         assertEquals(14, ErrorCode.entries.size)
         assertEquals("unsupported_platform", ErrorCode.UNSUPPORTED_PLATFORM.wire)
+    }
+
+    @Test
+    fun locationMapping() {
+        assertNull(Wire.location(null))
+        assertEquals(
+            mapOf("latitude" to 52.37, "longitude" to 4.89, "accuracy" to 25.0, "timestampMs" to 1795000000000L, "mock" to true),
+            Wire.location(HostLocation(52.37, 4.89, accuracy = 25.0, timestampMs = 1795000000000L, mock = true)),
+        )
+        assertEquals(
+            mapOf("latitude" to 1.5, "longitude" to 2.5, "mock" to false),
+            Wire.location(HostLocation(1.5, 2.5)),
+        )
     }
 }

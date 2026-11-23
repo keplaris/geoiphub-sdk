@@ -12,6 +12,7 @@ import com.geoiphub.traffic.ErrorCode as NErrorCode
 import com.geoiphub.traffic.LogLevel as NLogLevel
 import com.geoiphub.traffic.Mode as NMode
 import com.geoiphub.traffic.Module as NModule
+import com.geoiphub.traffic.MotionOnCheck as NMotionOnCheck
 import com.geoiphub.traffic.ScamRisk as NScamRisk
 import com.geoiphub.traffic.SdkError as NSdkError
 import com.geoiphub.traffic.Verdict as NVerdict
@@ -24,7 +25,7 @@ class ConvertTest {
                 collection = Collection.STRICT, consentRequired = true, childDirected = true, monitorOnly = true,
                 blockScreen = true, blockScreenText = BlockScreenText("T", "M"),
                 modules = Modules(scam = false, touchBehaviour = true, remoteAccessQuery = true),
-                inline = InlineOptions(listOf("api.example.com")), checkTimeoutMs = 4000, logLevel = LogLevel.DEBUG,
+                inline = InlineOptions(listOf("api.example.com")), checkTimeoutMs = 4000, motionOnCheck = MotionOnCheck.ALWAYS, logLevel = LogLevel.DEBUG,
                 playCloudProjectNumber = 123456789012, endpoint = "wss://staging.example.com",
             ),
         )
@@ -40,6 +41,7 @@ class ConvertTest {
         assertEquals(listOf("api.example.com"), n.inline?.hosts)
         assertEquals(4000L, n.checkTimeoutMs)
         assertEquals(NLogLevel.DEBUG, n.logLevel)
+        assertEquals(NMotionOnCheck.ALWAYS, n.motionOnCheck)
         assertEquals(123456789012L, n.playCloudProjectNumber)
         assertEquals("wss://staging.example.com", n.endpoint)
         assertNull(n.callbackExecutor)

@@ -6,6 +6,10 @@ public enum class LogLevel(public val wire: String) {
     NONE("none"), ERROR("error"), WARN("warn"), INFO("info"), DEBUG("debug")
 }
 
+public enum class MotionOnCheck(public val wire: String) {
+    SENSITIVE("sensitive"), ALWAYS("always"), NEVER("never")
+}
+
 public enum class Module(public val wire: String) {
     SCAM("scam"),
     INPUT("input"),
@@ -61,6 +65,14 @@ public data class InlineOptions(val hosts: List<String>)
 
 public data class BlockScreenText(val title: String, val message: String)
 
+public data class HostLocation(
+    val latitude: Double,
+    val longitude: Double,
+    val accuracy: Double? = null,
+    val timestampMs: Long? = null,
+    val mock: Boolean = false,
+)
+
 public data class GeoIPHubOptions(
     val collection: Collection = Collection.FULL,
     val consentRequired: Boolean = false,
@@ -71,6 +83,7 @@ public data class GeoIPHubOptions(
     val modules: Modules = Modules(),
     val inline: InlineOptions? = null,
     val checkTimeoutMs: Long = 2500,
+    val motionOnCheck: MotionOnCheck = MotionOnCheck.SENSITIVE,
     val logLevel: LogLevel = LogLevel.WARN,
     val playCloudProjectNumber: Long? = null,
     val endpoint: String? = null,

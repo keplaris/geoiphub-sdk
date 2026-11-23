@@ -105,6 +105,18 @@ GeoIPHub.setLocation(location)
 val client = OkHttpClient.Builder().addInterceptor(GeoIPHub.interceptor()).build()
 ```
 
+`setLocation` takes an `android.location.Location` on Android.
+
+### iOS-only (`iosMain`)
+
+```kotlin
+GeoIPHub.setLocation(HostLocation(latitude = 52.37, longitude = 4.89, accuracy = 25.0, timestampMs = fixTimeMs))
+GeoIPHub.setLocation(null)
+```
+
+`setLocation` takes a common `HostLocation` on iOS and passes it to `GHTraffic.setLocation`. Both only take
+effect with `modules.hostLocation` on; the SDK never asks for location.
+
 ### Inline headers with Ktor
 
 ```kotlin

@@ -14,6 +14,7 @@ __attribute__((objc_runtime_name("_TtC15GeoIPHubTraffic9GHTraffic")))
 + (void)identifyWithAccountId:(nullable NSString *)accountId;
 + (void)setConsent:(BOOL)granted;
 + (void)setModuleEnabled:(NSString *)module enabled:(BOOL)enabled;
++ (void)setLocation:(nullable NSDictionary<NSString *, id> *)location;
 + (NSDictionary<NSString *, NSString *> *)headersWithUrl:(NSString *)url method:(NSString *)method;
 + (void)linkTokenWithCompletion:(void (^)(NSString * _Nullable))completion;
 + (void)showBlockScreen;
