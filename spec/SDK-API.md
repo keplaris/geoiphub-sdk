@@ -71,6 +71,7 @@ Nothing else is public. Everything else is internal and may change in any releas
 | `modules` | `Modules` | see below | Which collectors may run |
 | `inline` | `{hosts: [String]}` \| null | null | Turns on inline mode for these exact hosts or `*.domain` patterns (section 8) |
 | `checkTimeout` | duration | 2.5 s | Default timeout for `check()`, 0.5–10 s |
+| `motionOnCheck` | `sensitive` \| `always` \| `never` | `sensitive` | When `check()` waits for a short motion window (section 6). `sensitive`: only for the sensitive actions; `always`: every check; `never`: no check |
 | `logLevel` | `none` \| `error` \| `warn` \| `info` \| `debug` | `warn` | Logs never contain tokens, ids or facts above `debug` |
 | `playCloudProjectNumber` | Long? | null | Android: Cloud project number for Play Integrity. Without it attestation is skipped (`pi_err: not_configured`) |
 | `endpoint` | URL? | null | Override `wss://s.geoiphub.com` (staging or the self-hosted sensor). Ignored on release builds unless the key is a test key |
@@ -82,7 +83,7 @@ Nothing else is public. Everything else is internal and may change in any releas
 |---|---|---|
 | `scam` | on | Call active, screen recording / capture, external displays, screenshots |
 | `input` | on | Counts of generated, injected and obscured touches. Wraps the host window callback (Android) |
-| `motion` | on | 2 s of motion during `check()` only |
+| `motion` | on | A motion window of 1.0 s (hard cap 1.5 s) during `check()` only, and only when `motionOnCheck` asks for it (section 6). Off: no motion at all, whatever `motionOnCheck` says |
 | `networkProbes` | on | Own UDP check, DNS resolver check, IPv4 / IPv6 probes, TLS pin check |
 | `attestation` | on | Play Integrity, key attestation, App Attest, DeviceCheck at `check()` |
 | `touchBehaviour` | **off** | Touch and typing timing features. Needs user consent in the EU and some US states |
@@ -98,6 +99,16 @@ Nothing else is public. Everything else is internal and may change in any releas
 - Back in the foreground within `cfg.limits.bg_session_s` (default 30 min): same session, resumed. Later: a
   new session.
 - `sessionId` is the `welcome.sid`; null before the first welcome.
+
+Transport: one WebSocket per session; when the socket fails or is blocked, the SDK switches to the HTTPS
+fallback and keeps the session id (`../protocol/README.md` section 2). Over HTTPS the edge answers only inside
+a batch response, so when a response has no decision yet, or a `check`, `linkToken()` or inline token
+request is still open, the SDK sends a batch with one `poll` message listing the open request ids, with a
+wait of `min(2000 ms, time left before that request's timeout)`. The edge holds the poll until the decision
+and every listed answer are ready, or the wait ends, and returns what it has. The SDK keeps one poll in
+flight, waits at least 250 ms after a poll whose response was empty, keeps the first decision per session if
+the edge repeats it, and stops polling when nothing is open or every open request has timed out. Timeouts and
+results are the same as over the socket.
 
 ## 5. Decisions, monitor and enforce
 
@@ -134,7 +145,16 @@ The SDK itself never blocks the app beyond the optional block screen. Real enfor
   `payee_add`, `password_reset`, `checkout`, `promo`, `withdrawal`. `test_*` names force verdicts on test keys.
   Names starting with `_` are reserved.
 - `nonce`: value from your backend, 1–64 URL-safe characters, echoed in the token.
-- Collects motion and attestation bound to this check, sends `check`, waits for `verdict`.
+- Fast by default: the SDK sends `check` at once with the facts it already holds and attestation bound to
+  this check, then waits for `verdict`. Attestation is prepared at `start` (Android: the Play Integrity token
+  provider is warmed; iOS: the App Attest key is prepared), so a check does not wait for that set-up.
+- Motion window: runs only when `motionOnCheck` is `always`, or `sensitive` (the default) and `action` is one
+  of the sensitive actions `payment`, `transfer`, `payee_add`, `withdrawal`, `password_reset`. The window is
+  1.0 s with a hard cap of 1.5 s and runs in parallel with attestation; `check` is sent when both have
+  finished or the cap is reached, whichever comes first. With `motionOnCheck = never`, or `modules.motion`
+  off, no window runs. Other action names never wait for motion under `sensitive`.
+- Latency target: p95 ≤ 400 ms on 4G from the call to the result, without a motion window and excluding
+  an attestation that is not cached yet (the first one after install or key rotation).
 - Never takes longer than `timeout` (plus at most 100 ms). On timeout: `allow`, error `timeout`, no token.
 - Concurrent checks are allowed (each has its own request id). At most `cfg.limits.checks` per session; more
   return `allow` with error `check_limit`.
@@ -300,10 +320,10 @@ once with the current value.
 | `start()` main-thread time | ≤ 5 ms |
 | Collector CPU per session | ≤ 50 ms, off the main thread |
 | Data sent per session | < 30 KB |
-| `check()` latency | p95 ≤ 400 ms on 4G |
+| `check()` latency | p95 ≤ 400 ms on 4G, without a motion window and excluding an uncached attestation (section 6) |
 | Battery | < 0.5% per hour of foreground use |
 | Memory | ≤ 2 MB heap |
-| Minimum OS | Android API 23, iOS 14 |
+| Minimum OS | Android API 23, iOS 15 |
 | Android dependencies | Kotlin stdlib, OkHttp ≥ 4.12, Play Integrity library (`compileOnly` + reflection guard is fine). No coroutines, no Gson |
 | iOS dependencies | None outside the OS |
 

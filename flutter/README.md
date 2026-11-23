@@ -6,7 +6,7 @@ iOS SDKs and maps the types; it adds no detection or scoring logic of its own.
 - Package: `geoiphub_traffic: 0.9.0`
 - Flutter 3.22 or later, Dart 3.4 or later
 - Android: minSdk 23, compileSdk 36. Pins `com.geoiphub:traffic-android:0.9.0`
-- iOS: 14 or later. Pins the `GeoIPHubTraffic` Swift package 0.9.0
+- iOS: 15 or later. Pins the `GeoIPHubTraffic` Swift package 0.9.0
 - Web and desktop: every call is a no-op and checks return `allow` with error `unsupported_platform`
 
 API reference: `../spec/platforms/flutter.md` and `../spec/SDK-API.md`.

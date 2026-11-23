@@ -31,6 +31,8 @@ visits, with plain-language reasons.
 | Kotlin Multiplatform | Maven Central `com.geoiphub:traffic-kmp:0.9.0` | `implementation("com.geoiphub:traffic-kmp:0.9.0")` |
 | Unity | OpenUPM `com.geoiphub.traffic` or git URL `…geoiphub-sdk.git?path=unity/com.geoiphub.traffic#0.9.0` | Package Manager |
 
+Minimum OS: Android API 23 (Android 6.0), iOS 15.
+
 Packages are published when the beta launches.
 
 ## Use

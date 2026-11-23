@@ -1,7 +1,7 @@
 # Unity (C#)
 
 Package: `com.geoiphub.traffic` 0.9.0 (OpenUPM, and git URL
-`https://github.com/geoiphub/geoiphub-sdk.git?path=unity/com.geoiphub.traffic#0.9.0`). Unity 2022.3 LTS or
+`https://github.com/keplaris/geoiphub-sdk.git?path=unity/com.geoiphub.traffic#0.9.0`). Unity 2022.3 LTS or
 later. Android: the AAR through Gradle (External Dependency Manager style `Dependencies.xml`); iOS: the Swift
 package is added to the generated Xcode project by a post-build step, and a small `@_cdecl` shim inside the
 Unity package exposes C functions over `GHTraffic`.

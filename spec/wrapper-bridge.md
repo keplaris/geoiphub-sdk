@@ -20,6 +20,7 @@ Objective-C facade (`platforms/swift.md`). Keys are camelCase, enum values are t
   },
   "inline": { "hosts": ["api.example.com"] },
   "checkTimeoutMs": 2500,
+  "motionOnCheck": "sensitive",
   "logLevel": "warn",
   "playCloudProjectNumber": 123456789012,
   "endpoint": null
@@ -27,6 +28,18 @@ Objective-C facade (`platforms/swift.md`). Keys are camelCase, enum values are t
 ```
 
 Unknown keys are ignored. Missing keys take the defaults of `SDK-API.md`. Android-only keys are ignored on iOS.
+`motionOnCheck` is `"sensitive"`, `"always"` or `"never"` (Kotlin `MotionOnCheck`, Swift `MotionOnCheck`); any
+other value takes the default `"sensitive"`.
+
+## Host location (setLocation)
+
+```json
+{ "latitude": 52.37, "longitude": 4.89, "accuracy": 25.0, "timestampMs": 1795000000000, "mock": false }
+```
+
+`latitude` and `longitude` are required; `accuracy` (metres), `timestampMs` and `mock` are optional. `null`
+clears the location. Android wrappers build an `android.location.Location`; iOS wrappers pass the dictionary
+to `GHTraffic.setLocation(_:)`.
 
 ## Decision
 
@@ -63,6 +76,8 @@ Event names: `sessionStarted` (`{ "sessionId": "…" }`), `decision` (Decision),
 ## Rules
 
 - A wrapper never retries, scores or caches; the native SDK does.
+- Wrappers never speak the wire protocol. Transport, the HTTPS fallback and its `poll` messages live in the
+  native SDKs only.
 - `start` from a wrapper must reach native `start` within the same app launch; a wrapper that initialises
   late (JavaScript loaded after launch) still calls it as soon as it can.
 - On a platform without a native SDK (web, desktop, Unity editor) every call is a no-op and every check

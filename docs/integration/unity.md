@@ -5,7 +5,7 @@ Status: **beta (0.9.0)**. Outline; the full guide is written in W12.
 ## Install
 
 Package Manager → Add package from git URL →
-`https://github.com/geoiphub/geoiphub-sdk.git?path=unity/com.geoiphub.traffic#0.9.0`, or OpenUPM
+`https://github.com/keplaris/geoiphub-sdk.git?path=unity/com.geoiphub.traffic#0.9.0`, or OpenUPM
 `com.geoiphub.traffic`.
 
 ## Start and check
