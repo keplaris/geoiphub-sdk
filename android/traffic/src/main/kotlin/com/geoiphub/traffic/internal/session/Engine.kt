@@ -10,6 +10,7 @@ import com.geoiphub.traffic.GeoIPHubListener
 import com.geoiphub.traffic.GeoIPHubOptions
 import com.geoiphub.traffic.Mode
 import com.geoiphub.traffic.Module
+import com.geoiphub.traffic.MotionOnCheck
 import com.geoiphub.traffic.ScamRisk
 import com.geoiphub.traffic.SdkError
 import com.geoiphub.traffic.Verdict
@@ -89,7 +90,7 @@ internal class Engine(
         val tasks = ArrayList<Future<*>>()
     }
 
-    private class PendingToken(val id: String, val kind: String, val callback: (String?) -> Unit) {
+    private class PendingToken(val id: String, val kind: String, val deadline: Long, val callback: (String?) -> Unit) {
         val done = AtomicBoolean(false)
         var sent = false
         var task: Future<*>? = null
@@ -148,7 +149,9 @@ internal class Engine(
     private var decisionTimeoutTask: Future<*>? = null
     private var inlineTask: Future<*>? = null
     private var pollTask: Future<*>? = null
-    private var polls = 0
+    private var pollInFlight = false
+    private var pollAnswers = 0
+    private var answers = 0
     private var wantOpen = false
     private var holdUntil = 0L
     private var holdError: SdkError? = null
@@ -230,8 +233,12 @@ internal class Engine(
             setDecision(Decision(DecisionState.PENDING, false, null, configuredMode(), null, false, null))
         }
         updateCollecting()
-        if (canRun() && mods()["attest"] == true) platform.prepareAttestation()
+        warmAttestation()
         if (foreground) onForegroundInternal()
+    }
+
+    private fun warmAttestation() {
+        if (canRun() && mods()["attest"] == true) platform.prepareAttestation()
     }
 
     fun stop() = post {
@@ -297,6 +304,7 @@ internal class Engine(
             updateCollecting()
         } else {
             updateCollecting()
+            warmAttestation()
             if (decision.failOpen && decision.error?.code == ErrorCode.CONSENT_REQUIRED) {
                 setDecision(Decision(DecisionState.PENDING, false, null, configuredMode(), null, false, null))
             }
@@ -402,6 +410,7 @@ internal class Engine(
 
     private fun newSession() {
         cancel(closeTask, decisionTimeoutTask, pollTask)
+        pollInFlight = false
         session = Session()
         sessionId = null
         welcomed = false
@@ -558,9 +567,10 @@ internal class Engine(
             if (tokens.values.any { it.kind == "inline" }) return@later
             val key = platform.proofKey() ?: return@later
             val id = "i${++reqSeq}"
-            val p = PendingToken(id, "inline") { }
+            val wait = effectiveTimeout() * 2
+            val p = PendingToken(id, "inline", platform.elapsedMs() + wait) { }
             tokens[id] = p
-            p.task = later(effectiveTimeout() * 2) { finishToken(p, null) }
+            p.task = later(wait) { finishToken(p, null) }
             wantOpen = wantOpen || !strict
             enqueue(Json.write(Json.obj("t" to "inline", "id" to id, "jkt" to key.jkt)), event = false)
             p.sent = true
@@ -575,9 +585,10 @@ internal class Engine(
         }
         if (session == null) newSession()
         val id = "l${++reqSeq}"
-        val p = PendingToken(id, "link", callback)
+        val wait = effectiveTimeout()
+        val p = PendingToken(id, "link", platform.elapsedMs() + wait, callback)
         tokens[id] = p
-        p.task = later(effectiveTimeout()) { finishToken(p, null) }
+        p.task = later(wait) { finishToken(p, null) }
         enqueue(Json.write(Json.obj("t" to "link", "id" to id)), event = false)
         p.sent = true
         connect()
@@ -585,6 +596,7 @@ internal class Engine(
 
     private fun finishToken(p: PendingToken, token: String?) {
         if (!p.done.compareAndSet(false, true)) return
+        answers++
         tokens.remove(p.id)
         p.task?.cancel(false)
         if (p.kind == "link") deliver { p.callback(token) }
@@ -615,8 +627,8 @@ internal class Engine(
             p.windowElapsed = true
             maybeSendCheck(p)
         }?.let { p.tasks.add(it) }
-        if (mods()["motion"] == true) {
-            platform.sampleMotion((window - MOTION_SLACK_MS).coerceAtLeast(MIN_WINDOW_MS / 2)) { m ->
+        if (motionWanted(action)) {
+            platform.sampleMotion(MOTION_MS.coerceAtMost(window - MOTION_SLACK_MS).coerceAtLeast(MIN_WINDOW_MS / 2)) { m ->
                 post {
                     p.motion = m
                     p.motionDone = true
@@ -626,12 +638,20 @@ internal class Engine(
         } else {
             p.motionDone = true
         }
+        p.factsDone = s.facts != null
         if (!s.factsPending) startFacts(first = s.facts == null, integrity = true)
         if (welcomed) startAttest(p)
+        maybeSendCheck(p)
         connect()
     }
 
-    private fun collectWindow(timeout: Long): Long = (timeout - SEND_MARGIN_MS).coerceIn(MIN_WINDOW_MS, MOTION_MS)
+    private fun motionWanted(action: String): Boolean = mods()["motion"] == true && when (options.motionOnCheck) {
+        MotionOnCheck.ALWAYS -> true
+        MotionOnCheck.NEVER -> false
+        MotionOnCheck.SENSITIVE -> action in SENSITIVE_ACTIONS
+    }
+
+    private fun collectWindow(timeout: Long): Long = (timeout - SEND_MARGIN_MS).coerceIn(MIN_WINDOW_MS, WAIT_CAP_MS)
 
     private fun precheck(): SdkError? {
         if (!running) return err(ErrorCode.NOT_STARTED)
@@ -689,6 +709,7 @@ internal class Engine(
 
     private fun finishCheck(p: PendingCheck, r: CheckResult) {
         if (!p.done.compareAndSet(false, true)) return
+        answers++
         checks.remove(p.id)
         p.tasks.forEach { it.cancel(false) }
         completeCheck(r, p.callback)
@@ -817,6 +838,7 @@ internal class Engine(
         linkOpen = false
         welcomed = false
         cancel(pollTask)
+        pollInFlight = false
         try {
             l.close()
         } catch (t: Throwable) {
@@ -860,6 +882,7 @@ internal class Engine(
         linkOpen = false
         welcomed = false
         cancel(pollTask)
+        pollInFlight = false
         if (!link.http && !opened && !wsOpenedOnce) {
             useHttp = true
             connect()
@@ -873,7 +896,25 @@ internal class Engine(
         this.link = null
         linkOpen = false
         welcomed = false
+        cancel(pollTask)
+        pollInFlight = false
         if (wantOpen || checks.isNotEmpty() || tokens.isNotEmpty()) scheduleRetry()
+    }
+
+    override fun onBatch(link: Link, poll: Boolean) = post {
+        if (link !== this.link) return@post
+        if (poll) {
+            pollInFlight = false
+            if (answers == pollAnswers) {
+                cancel(pollTask)
+                pollTask = later(POLL_GAP_MS) {
+                    pollTask = null
+                    maybePoll()
+                }
+                return@post
+            }
+        }
+        maybePoll()
     }
 
     override fun onMessage(link: Link, msg: Map<String, Any?>) = post {
@@ -926,19 +967,41 @@ internal class Engine(
         checks.values.forEach { maybeSendCheck(it) }
         runProbes()
         ensureInline()
-        if (this.link?.http == true && !s.decided) schedulePoll()
     }
 
-    private fun schedulePoll() {
-        cancel(pollTask)
-        if (polls >= MAX_POLLS) return
-        pollTask = later(POLL_MS) {
-            pollTask = null
-            val s = session ?: return@later
-            if (s.decided || link?.http != true) return@later
-            polls++
-            sendFp(force = true)
-            schedulePoll()
+    private fun maybePoll() {
+        val l = link ?: return
+        if (!l.http || !linkOpen || !welcomed || pollInFlight || pollTask != null) return
+        val s = session ?: return
+        val now = platform.elapsedMs()
+        val ids = ArrayList<String>()
+        var left = Long.MAX_VALUE
+        for (c in checks.values) {
+            if (ids.size >= MAX_POLL_IDS) break
+            val t = c.startedAt + c.timeoutMs - now
+            if (c.sent && !c.done.get() && t > 0) {
+                ids.add(c.id)
+                if (t < left) left = t
+            }
+        }
+        for (p in tokens.values) {
+            if (ids.size >= MAX_POLL_IDS) break
+            val t = p.deadline - now
+            if (p.sent && !p.done.get() && t > 0) {
+                ids.add(p.id)
+                if (t < left) left = t
+            }
+        }
+        val decisionLeft = s.helloAt + DECISION_TIMEOUT_MS - now
+        if (!s.decided && decisionLeft > 0 && decisionLeft < left) left = decisionLeft
+        if (left == Long.MAX_VALUE) return
+        val m = Json.obj("t" to "poll")
+        if (ids.isNotEmpty()) m["ids"] = ids
+        m["w"] = left.coerceAtMost(POLL_WAIT_MS)
+        m["ct"] = platform.nowMs()
+        if (l.poll(Json.write(m))) {
+            pollInFlight = true
+            pollAnswers = answers
         }
     }
 
@@ -981,6 +1044,13 @@ internal class Engine(
 
     private fun onDecision(m: Map<String, Any?>) {
         val s = session ?: return
+        if (s.decided) {
+            if (closeTask == null) {
+                if (strict) idleCheck() else if (checks.isEmpty() && tokens.isEmpty()) scheduleIdleClose(s)
+            }
+            return
+        }
+        answers++
         val a = parseAction(m.str("a"))
         val da = m.str("da")?.let { parseAction(it) }
         val serverMode = when (m.str("m")) {
@@ -1190,7 +1260,8 @@ internal class Engine(
         const val MSG_MAX = 65536
         const val QUEUE_MAX_BYTES = 65536
         const val QUEUE_MAX_EVENTS = 50
-        const val MOTION_MS = 2000L
+        const val MOTION_MS = 1000L
+        const val WAIT_CAP_MS = 1500L
         const val MIN_WINDOW_MS = 200L
         const val MOTION_SLACK_MS = 150L
         const val MIN_ATTEST_MS = 150L
@@ -1200,15 +1271,17 @@ internal class Engine(
         const val IDLE_GRACE_MS = 1_000L
         const val NOT_READY_RETRY_MS = 250L
         const val DEFAULT_HOLD_MS = 30_000L
-        const val POLL_MS = 2_000L
+        const val POLL_WAIT_MS = 2_000L
+        const val POLL_GAP_MS = 250L
+        const val MAX_POLL_IDS = 8
         const val INLINE_MIN_LEFT_MS = 60_000L
-        const val MAX_POLLS = 3
         val BACKOFF_MS = longArrayOf(1000, 2000, 4000, 8000, 16000, 30000)
         val AGENT = Regex("^(none|undeclared|declared:[a-z0-9][a-z0-9.-]{0,62})$")
         val SCAM_EVENTS = setOf(
             "call_start", "call_end", "rec_start", "rec_end", "mirror_start", "mirror_end",
             "ext_display_on", "ext_display_off", "shot", "a11y_on", "a11y_off", "overlay", "auto_input",
         )
+        val SENSITIVE_ACTIONS = setOf("payment", "transfer", "payee_add", "withdrawal", "password_reset")
         val TRUNC_ORDER = listOf("input.bhv", "hw.sensors", "hw.screen", "hw.abi", "locale.langs", "env", "dev", "scam.a11y")
 
         fun err(code: ErrorCode, message: String? = null): SdkError = SdkError(

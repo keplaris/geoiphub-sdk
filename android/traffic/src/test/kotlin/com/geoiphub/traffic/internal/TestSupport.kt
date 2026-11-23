@@ -126,6 +126,9 @@ internal class FakePlatform(private val sched: ManualScheduler) : Platform {
     var collecting = false
     val blockScreens = ArrayList<String?>()
     var attestCalls = 0
+    var prepareCalls = 0
+    var attestMs = 100L
+    var motionCalls = ArrayList<Long>()
     var lastBinding: ByteArray? = null
     var facts: (FactsRequest) -> MutableMap<String, Any?> = { req -> sampleFacts(req) }
 
@@ -139,13 +142,16 @@ internal class FakePlatform(private val sched: ManualScheduler) : Platform {
     override fun runIntegrity(set: String, params: Map<String, Any?>): Map<String, Any?>? =
         if (integrity == null) null else Json.obj("v" to "0.9.0", "set" to set, "ms" to 12, "emu" to Json.obj("n" to 0), "root" to Json.obj("n" to 1, "m" to listOf("r12")), "hook" to Json.obj("n" to 0), "clone" to Json.obj("n" to 0), "debugger" to false, "instr" to false)
     override fun sampleMotion(windowMs: Long, done: (Map<String, Any?>?) -> Unit) {
+        motionCalls.add(windowMs)
         sched.schedule({ done(Json.obj("n" to 100, "ms" to windowMs, "acc" to 3, "gyr" to 2, "const" to false)) }, windowMs, TimeUnit.MILLISECONDS)
     }
-    override fun prepareAttestation() {}
+    override fun prepareAttestation() {
+        prepareCalls++
+    }
     override fun attest(binding: ByteArray, budgetMs: Long, done: (Map<String, Any?>) -> Unit) {
         attestCalls++
         lastBinding = binding
-        sched.schedule({ done(Json.obj("pi_err" to "not_configured", "ka" to listOf("MIIB2zCCAYGgAwIBAgIBATAKBggqhkjOPQQDAjA5MQ==", "MIICMjCCAbmgAwIBAgIKA4gmZ2BliZaGDjAKBggq=="))) }, 100, TimeUnit.MILLISECONDS)
+        sched.schedule({ done(Json.obj("pi_err" to "not_configured", "ka" to listOf("MIIB2zCCAYGgAwIBAgIBATAKBggqhkjOPQQDAjA5MQ==", "MIICMjCCAbmgAwIBAgIKA4gmZ2BliZaGDjAKBggq=="))) }, attestMs, TimeUnit.MILLISECONDS)
     }
     override fun netProbes(sid: String, serverNonce: ByteArray, cfg: RemoteConfig, done: (NetProbeResult) -> Unit) {
         done(NetProbeResult(listOf(Json.obj("t" to "udp", "via" to "own", "ok" to true, "addr" to "203.0.113.7", "port" to 40211, "fam" to 4, "ms" to 38, "srv" to "stun.geoiphub.com")), Json.obj("ok" to true, "ms" to 41), true, null))
@@ -187,6 +193,7 @@ internal class FakePlatform(private val sched: ManualScheduler) : Platform {
 
 internal class FakeLink(override val http: Boolean, val listener: LinkListener) : Link {
     val sent = ArrayList<String>()
+    val polls = ArrayList<String>()
     var closed = false
     override var pin: String? = "ok"
     override fun send(text: String): Boolean {
@@ -194,6 +201,14 @@ internal class FakeLink(override val http: Boolean, val listener: LinkListener) 
         sent.add(text)
         return true
     }
+    override fun poll(text: String): Boolean {
+        if (closed) return false
+        polls.add(text)
+        return true
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun pollMessages(): List<Map<String, Any?>> = polls.map { Json.parse(it) as Map<String, Any?> }
     override fun close() {
         closed = true
     }

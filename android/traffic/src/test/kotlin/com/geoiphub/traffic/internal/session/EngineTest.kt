@@ -9,6 +9,8 @@ import com.geoiphub.traffic.GeoIPHubListener
 import com.geoiphub.traffic.GeoIPHubOptions
 import com.geoiphub.traffic.InlineOptions
 import com.geoiphub.traffic.Mode
+import com.geoiphub.traffic.Modules
+import com.geoiphub.traffic.MotionOnCheck
 import com.geoiphub.traffic.ScamRisk
 import com.geoiphub.traffic.internal.Crypto
 import com.geoiphub.traffic.internal.FakeLink
@@ -83,15 +85,15 @@ internal class EngineTest {
         assertFalse(e.decision.enforced)
         e.identify("user-42")
         sched.runDue()
-        val results = runCheck(e)
+        val results = runCheck(e, "payment")
         sched.advance(2000)
         val check = l.messages().last { it["t"] == "check" }
-        assertEquals("login", check["action"])
+        assertEquals("payment", check["action"])
         assertEquals("n1", check["nonce"])
         assertEquals(Crypto.accountHash(key, "user-42"), check["acct"])
         assertNotNull(check["motion"])
         assertNotNull(check["att"])
-        assertEquals(Crypto.hex(Crypto.checkBinding(sid, check["id"] as String, "login", "n1", nonce)), Crypto.hex(platform.lastBinding!!))
+        assertEquals(Crypto.hex(Crypto.checkBinding(sid, check["id"] as String, "payment", "n1", nonce)), Crypto.hex(platform.lastBinding!!))
         e.deliver(l, """{"t":"verdict","id":"${check["id"]}","a":"allow","da":"block","m":"monitor","v":"block","s":81,"sr":"high","ag":"none","r":["app_rooted"],"token":"a.b.c","exp":1795000120}""")
         assertEquals(1, results.size)
         val r = results[0]
@@ -435,5 +437,233 @@ internal class EngineTest {
         assertTrue(e.decision.failOpen)
         assertEquals(ErrorCode.TIMEOUT, e.decision.error?.code)
         assertEquals(Mode.MONITOR, e.decision.mode)
+    }
+
+    private fun httpSession(e: Engine, decision: Boolean): FakeLink {
+        e.start()
+        e.onForeground()
+        sched.runDue()
+        e.onFailure(links.last, false, 0)
+        sched.runDue()
+        val http = links.last
+        assertTrue(http.http)
+        e.onOpen(http)
+        sched.runDue()
+        welcome(e, http)
+        if (decision) e.deliver(http, """{"t":"decision","a":"allow","da":"allow","m":"monitor","v":"allow"}""")
+        e.onBatch(http, false)
+        sched.runDue()
+        return http
+    }
+
+    private fun Engine.answerPoll(l: FakeLink, vararg json: String) {
+        json.forEach { deliver(l, it) }
+        onBatch(l, true)
+        sched.runDue()
+    }
+
+    @Test
+    fun httpDecisionArrivesOnlyViaPoll() {
+        val e = engine()
+        val http = httpSession(e, decision = false)
+        assertEquals(DecisionState.PENDING, e.decision.state)
+        assertEquals(1, http.polls.size)
+        val poll = http.pollMessages()[0]
+        assertEquals("poll", poll["t"])
+        assertNull(poll["ids"])
+        assertEquals(2000L, poll["w"])
+        Protocol.write("client/poll", "android-poll-decision", http.polls[0])
+        val fps = http.types().count { it == "fp" }
+        e.answerPoll(http, """{"t":"decision","a":"allow","da":"allow","m":"monitor","v":"allow"}""")
+        assertEquals(DecisionState.ALLOW, e.decision.state)
+        sched.advance(10_000)
+        assertEquals(1, http.polls.size)
+        assertEquals(fps, http.types().count { it == "fp" })
+    }
+
+    @Test
+    fun repeatedDecisionKeepsTheFirst() {
+        val e = engine()
+        val http = httpSession(e, decision = false)
+        e.answerPoll(http, """{"t":"decision","a":"allow","da":"allow","m":"monitor","v":"allow"}""")
+        e.deliver(http, """{"t":"decision","a":"block","da":"block","m":"enforce","v":"block"}""")
+        assertEquals(DecisionState.ALLOW, e.decision.state)
+    }
+
+    @Test
+    fun httpVerdictArrivesViaPollWithinTimeout() {
+        val e = engine()
+        val http = httpSession(e, decision = true)
+        assertTrue(http.polls.isEmpty())
+        val res = runCheck(e, "login")
+        sched.advance(100)
+        val id = http.messages().last { it["t"] == "check" }["id"] as String
+        e.onBatch(http, false)
+        sched.runDue()
+        assertEquals(1, http.polls.size)
+        val poll = http.pollMessages()[0]
+        assertEquals(listOf(id), poll["ids"])
+        assertEquals(2000L, poll["w"])
+        Protocol.write("client/poll", "android-poll-check", http.polls[0])
+        Protocol.write("client/batch", "android-poll-batch", Json.write(Json.obj("sid" to sid, "msgs" to listOf(poll))))
+        sched.advance(900)
+        assertTrue(res.isEmpty())
+        e.answerPoll(http, """{"t":"verdict","id":"$id","a":"allow","da":"allow","m":"monitor","v":"allow","sr":"none","ag":"none","token":"a.b.c","exp":1795000120}""")
+        assertEquals(1, res.size)
+        assertEquals("a.b.c", res[0].token)
+        assertFalse(res[0].failOpen)
+        sched.advance(10_000)
+        assertEquals(1, http.polls.size)
+    }
+
+    @Test
+    fun noPollWhenNothingIsOpenOrOverWebSocket() {
+        val e = engine()
+        val http = httpSession(e, decision = true)
+        sched.advance(5_000)
+        assertTrue(http.polls.isEmpty())
+        val e2 = engine()
+        val ws = open(e2)
+        welcome(e2, ws)
+        runCheck(e2, "login")
+        sched.advance(3_000)
+        assertTrue(ws.polls.isEmpty())
+    }
+
+    @Test
+    fun pollSpacingAndStop() {
+        val e = engine()
+        val http = httpSession(e, decision = true)
+        val res = runCheck(e, "login")
+        sched.advance(100)
+        e.onBatch(http, false)
+        sched.runDue()
+        assertEquals(1, http.polls.size)
+        e.onBatch(http, false)
+        sched.runDue()
+        assertEquals(1, http.polls.size)
+        e.answerPoll(http)
+        assertEquals(1, http.polls.size)
+        sched.advance(249)
+        assertEquals(1, http.polls.size)
+        sched.advance(1)
+        assertEquals(2, http.polls.size)
+        assertEquals(2000L, http.pollMessages()[1]["w"])
+        sched.advance(1150)
+        e.answerPoll(http)
+        sched.advance(250)
+        assertEquals(3, http.polls.size)
+        assertEquals(750L, http.pollMessages()[2]["w"])
+        sched.advance(749)
+        assertTrue(res.isEmpty())
+        sched.advance(1)
+        assertEquals(ErrorCode.TIMEOUT, res[0].error?.code)
+        e.answerPoll(http)
+        sched.advance(5_000)
+        assertEquals(3, http.polls.size)
+    }
+
+    @Test
+    fun pollListsOpenLinkRequests() {
+        val e = engine()
+        val http = httpSession(e, decision = true)
+        var token: String? = "unset"
+        e.linkToken { token = it }
+        sched.runDue()
+        val id = http.messages().last { it["t"] == "link" }["id"]
+        e.onBatch(http, false)
+        sched.runDue()
+        assertEquals(listOf(id), http.pollMessages()[0]["ids"])
+        e.answerPoll(http, """{"t":"link","id":"$id","token":"l.i.nk","exp":1795000060}""")
+        assertEquals("l.i.nk", token)
+        assertEquals(1, http.polls.size)
+    }
+
+    @Test
+    fun attestationProviderIsWarmedAtStart() {
+        val e = engine()
+        e.start()
+        sched.runDue()
+        assertTrue(platform.prepareCalls >= 1)
+    }
+
+    @Test
+    fun nonSensitiveCheckIsSentAtOnceWithoutMotion() {
+        val e = engine(GeoIPHubOptions(modules = Modules(attestation = false)))
+        val l = open(e)
+        welcome(e, l)
+        runCheck(e, "login")
+        val check = l.messages().last { it["t"] == "check" }
+        assertEquals(0L, sched.now)
+        assertNull(check["motion"])
+        assertTrue(platform.motionCalls.isEmpty())
+    }
+
+    @Test
+    fun nonSensitiveCheckWaitsOnlyForAttestation() {
+        val e = engine()
+        val l = open(e)
+        welcome(e, l)
+        runCheck(e, "login")
+        sched.advance(99)
+        assertFalse(l.types().contains("check"))
+        sched.advance(1)
+        val check = l.messages().last { it["t"] == "check" }
+        assertNotNull(check["att"])
+        assertNull(check["motion"])
+        assertTrue(platform.motionCalls.isEmpty())
+    }
+
+    @Test
+    fun sensitiveCheckWaitsForMotion() {
+        val e = engine()
+        val l = open(e)
+        welcome(e, l)
+        runCheck(e, "payment")
+        assertEquals(listOf(1000L), platform.motionCalls)
+        sched.advance(999)
+        assertFalse(l.types().contains("check"))
+        sched.advance(1)
+        assertNotNull(l.messages().last { it["t"] == "check" }["motion"])
+    }
+
+    @Test
+    fun sensitiveCheckWaitsAtMostTheCap() {
+        platform.attestMs = 5_000
+        val e = engine()
+        val l = open(e)
+        welcome(e, l)
+        runCheck(e, "transfer")
+        sched.advance(1_499)
+        assertFalse(l.types().contains("check"))
+        sched.advance(1)
+        val check = l.messages().last { it["t"] == "check" }
+        assertNotNull(check["motion"])
+        @Suppress("UNCHECKED_CAST")
+        assertEquals("timeout", (check["att"] as Map<String, Any?>)["pi_err"])
+    }
+
+    @Test
+    fun motionOnCheckAlwaysAndNever() {
+        val e = engine(GeoIPHubOptions(motionOnCheck = MotionOnCheck.ALWAYS))
+        val l = open(e)
+        welcome(e, l)
+        runCheck(e, "login")
+        assertEquals(listOf(1000L), platform.motionCalls)
+        sched.advance(1000)
+        assertNotNull(l.messages().last { it["t"] == "check" }["motion"])
+        platform.motionCalls.clear()
+        val e2 = engine(GeoIPHubOptions(motionOnCheck = MotionOnCheck.NEVER))
+        val l2 = open(e2)
+        welcome(e2, l2)
+        runCheck(e2, "payment")
+        sched.advance(100)
+        assertNull(l2.messages().last { it["t"] == "check" }["motion"])
+        assertTrue(platform.motionCalls.isEmpty())
+        val e3 = engine(GeoIPHubOptions(motionOnCheck = MotionOnCheck.ALWAYS, modules = Modules(motion = false)))
+        val l3 = open(e3)
+        welcome(e3, l3)
+        runCheck(e3, "payment")
+        assertTrue(platform.motionCalls.isEmpty())
     }
 }

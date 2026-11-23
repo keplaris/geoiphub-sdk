@@ -65,11 +65,13 @@ data class GeoIPHubOptions(
     val modules: Modules = Modules(),
     val inline: InlineOptions? = null,
     val checkTimeoutMs: Long = 2500,
+    val motionOnCheck: MotionOnCheck = MotionOnCheck.SENSITIVE,
     val logLevel: LogLevel = LogLevel.WARN,
     val playCloudProjectNumber: Long? = null,
     val endpoint: String? = null,
     val callbackExecutor: java.util.concurrent.Executor? = null,
 )
+enum class MotionOnCheck { SENSITIVE, ALWAYS, NEVER }
 data class Modules(
     val scam: Boolean = true, val input: Boolean = true, val motion: Boolean = true,
     val networkProbes: Boolean = true, val attestation: Boolean = true,
@@ -101,6 +103,13 @@ enum class ErrorCode { NOT_STARTED, INVALID_ARGUMENT, CONSENT_REQUIRED, DISABLED
 
 Wrappers only: `com.geoiphub.traffic.GeoIPHubInternal.setWrapper(name: String, version: String)`, called before
 `start` (see `../wrapper-bridge.md`). Not part of the public API.
+
+`motionOnCheck` sets when `check()` waits for a motion window before it sends `check`. `SENSITIVE` (default):
+only for `payment`, `transfer`, `payee_add`, `withdrawal` and `password_reset`; every other action is sent at
+once with the cached facts and its attestation. `ALWAYS`: every check. `NEVER`: no check. The window is 1.0 s,
+runs in parallel with attestation, and the check goes out when both finish or after 1.5 s at most.
+`Modules(motion = false)` turns motion off whatever this option says. Wire values: `"sensitive"`, `"always"`,
+`"never"`.
 
 `timeoutMs = 0` means "use `options.checkTimeoutMs`". The `suspend` variants use only `kotlin.coroutines`
 from the standard library (no kotlinx-coroutines dependency) and are cancellable: cancelling the coroutine

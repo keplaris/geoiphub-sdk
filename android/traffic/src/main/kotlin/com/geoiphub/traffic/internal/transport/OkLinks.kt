@@ -102,6 +102,7 @@ internal class OkLinkFactory(
         private val buffer = ArrayList<String>()
         private var scheduled = false
         private var inFlight = false
+        private var pollInFlight = false
 
         @Volatile
         private var closed = false
@@ -123,6 +124,16 @@ internal class OkLinkFactory(
             return true
         }
 
+        override fun poll(text: String): Boolean {
+            if (closed) return false
+            synchronized(lock) {
+                if (pollInFlight) return false
+                pollInFlight = true
+            }
+            post(listOf(text), true)
+            return true
+        }
+
         private fun flush() {
             val batch = ArrayList<String>()
             synchronized(lock) {
@@ -137,6 +148,10 @@ internal class OkLinkFactory(
                 }
                 inFlight = true
             }
+            post(batch, false)
+        }
+
+        private fun post(batch: List<String>, poll: Boolean) {
             val body = StringBuilder(64 + batch.sumOf { it.length + 1 })
             body.append('{')
             sid?.let { body.append("\"sid\":").append(Json.write(it)).append(',') }
@@ -151,7 +166,7 @@ internal class OkLinkFactory(
                 .build()
             client.newCall(req).enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
-                    done()
+                    done(poll)
                     if (!closed) listener.onFailure(this@HttpLink, false, 0)
                 }
 
@@ -163,7 +178,7 @@ internal class OkLinkFactory(
                         @Suppress("UNCHECKED_CAST")
                         val msgs = m?.get("msgs") as? List<Any?>
                         if (msgs == null) {
-                            done()
+                            done(poll)
                             if (!closed) listener.onFailure(this@HttpLink, true, response.code)
                             return
                         }
@@ -173,9 +188,10 @@ internal class OkLinkFactory(
                             if (msg.str("t") == "welcome") sid = msg.str("sid") ?: sid
                             if (!closed) listener.onMessage(this@HttpLink, msg)
                         }
-                        done()
+                        done(poll)
+                        if (!closed) listener.onBatch(this@HttpLink, poll)
                     } catch (t: Throwable) {
-                        done()
+                        done(poll)
                         if (!closed) listener.onFailure(this@HttpLink, true, response.code)
                     } finally {
                         response.close()
@@ -184,8 +200,12 @@ internal class OkLinkFactory(
             })
         }
 
-        private fun done() {
+        private fun done(poll: Boolean) {
             synchronized(lock) {
+                if (poll) {
+                    pollInFlight = false
+                    return
+                }
                 inFlight = false
                 if (buffer.isNotEmpty() && !scheduled) {
                     scheduled = true

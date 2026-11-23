@@ -221,6 +221,8 @@ class CoreUnitTest {
         assertTrue(IntegrityBridge.compatible("0.9.3", "0.9.0"))
         assertFalse(IntegrityBridge.compatible("0.10.0", "0.9.0"))
         assertNull(IntegrityBridge("0.9.0", "com.example.Missing").version)
+        assertEquals("0.9.4", IntegrityBridge("0.9.0", FakeIntegrity::class.java.name).version)
+        assertNull(IntegrityBridge("0.9.0", OldIntegrity::class.java.name).version)
         val fp = Json.obj("t" to "fp", "d" to Json.obj("app" to Json.obj(
             "seq" to 1,
             "mods" to Json.obj("scam" to true, "input" to true, "touch" to false, "motion" to true, "net_probe" to true, "attest" to true, "a11y" to false, "ra_q" to false, "loc" to false, "integrity" to true),
@@ -264,4 +266,20 @@ class CoreUnitTest {
             Json.write(Json.obj("sid" to "6f1c2a4e-9b3d-4c5e-8a7f-0123456789ab", "msgs" to listOf(Json.obj("t" to "ev", "k" to "fg", "at" to 1795000060123L)))),
         )
     }
+}
+
+object FakeIntegrity {
+    @JvmStatic
+    fun moduleVersion(): String = "0.9.4"
+
+    @JvmStatic
+    fun run(context: android.content.Context, set: String, paramsJson: String): String = "{}"
+}
+
+object OldIntegrity {
+    @JvmStatic
+    fun version(): String = "0.9.0"
+
+    @JvmStatic
+    fun run(context: android.content.Context, set: String, paramsJson: String): String = "{}"
 }

@@ -32,11 +32,14 @@ public data class GeoIPHubOptions @JvmOverloads constructor(
     val modules: Modules = Modules(),
     val inline: InlineOptions? = null,
     val checkTimeoutMs: Long = 2500,
+    val motionOnCheck: MotionOnCheck = MotionOnCheck.SENSITIVE,
     val logLevel: LogLevel = LogLevel.WARN,
     val playCloudProjectNumber: Long? = null,
     val endpoint: String? = null,
     val callbackExecutor: Executor? = null,
 )
+
+public enum class MotionOnCheck { SENSITIVE, ALWAYS, NEVER }
 
 public data class Modules @JvmOverloads constructor(
     val scam: Boolean = true,
