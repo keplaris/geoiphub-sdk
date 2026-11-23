@@ -64,7 +64,7 @@ kotlin {
     explicitApi()
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)
-        freeCompilerArgs.add("-Xjvm-default=all")
+        freeCompilerArgs.addAll("-Xjvm-default=all", "-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions", "-Xstring-concat=inline")
     }
 }
 
@@ -87,13 +87,15 @@ val contractCheck by tasks.registering(Exec::class) {
 
 val sizeReport by tasks.registering {
     group = "verification"
-    description = "Fails when the release AAR is over the 150 KB budget."
+    description = "Prints the release AAR size and fails when it is over the budget (geoiphub.aarBudgetKb, default 150)."
     dependsOn("assembleRelease")
+    val budget = providers.gradleProperty("geoiphub.aarBudgetKb").getOrElse("150").toLong()
+    val aarFile = layout.buildDirectory.file("outputs/aar/traffic-release.aar")
     doLast {
-        val aar = layout.buildDirectory.file("outputs/aar/traffic-release.aar").get().asFile
+        val aar = aarFile.get().asFile
         val kb = aar.length() / 1024.0
-        println("traffic-release.aar: %.1f KB".format(kb))
-        check(aar.length() <= 150 * 1024) { "AAR is %.1f KB, budget is 150 KB".format(kb) }
+        println("traffic-release.aar: %.1f KB (budget %d KB)".format(kb, budget))
+        check(aar.length() <= budget * 1024) { "AAR is %.1f KB, budget is %d KB".format(kb, budget) }
     }
 }
 

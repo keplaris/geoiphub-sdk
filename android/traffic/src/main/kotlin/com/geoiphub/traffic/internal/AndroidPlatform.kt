@@ -69,7 +69,7 @@ internal class AndroidPlatform(
     private var collecting = false
 
     fun attach() {
-        main.post {
+        val register = Runnable {
             guard(Unit) {
                 val a = app as? Application
                 if (a != null && !registered) {
@@ -78,6 +78,7 @@ internal class AndroidPlatform(
                 }
             }
         }
+        if (Looper.myLooper() == Looper.getMainLooper()) register.run() else main.post(register)
         background.execute {
             guard(Unit) { info }
             guard(Unit) { device.ensureInstallId() }
