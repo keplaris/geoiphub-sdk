@@ -65,11 +65,11 @@ data class GeoIPHubOptions(
     val modules: Modules = Modules(),
     val inline: InlineOptions? = null,
     val checkTimeoutMs: Long = 2500,
+    val motionOnCheck: MotionOnCheck = MotionOnCheck.SENSITIVE,
     val logLevel: LogLevel = LogLevel.WARN,
     val playCloudProjectNumber: Long? = null,
     val endpoint: String? = null,
     val callbackExecutor: java.util.concurrent.Executor? = null,
-    val motionOnCheck: MotionOnCheck = MotionOnCheck.SENSITIVE,
 )
 enum class MotionOnCheck { SENSITIVE, ALWAYS, NEVER }
 data class Modules(
