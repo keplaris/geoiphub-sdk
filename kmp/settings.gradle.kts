@@ -21,10 +21,13 @@ val useNativeFake = providers.gradleProperty("geoiphub.nativeFake").orNull == "t
 
 if (useNativeFake) {
     include(":native-fake")
-} else if (file("../android/settings.gradle.kts").exists()) {
-    includeBuild("../android") {
-        dependencySubstitution {
-            substitute(module("com.geoiphub:traffic-android")).using(project(":traffic"))
+} else {
+    val androidBuild = file(providers.gradleProperty("geoiphub.androidBuild").orNull ?: "../android")
+    if (androidBuild.resolve("settings.gradle.kts").exists()) {
+        includeBuild(androidBuild) {
+            dependencySubstitution {
+                substitute(module("com.geoiphub:traffic-android")).using(project(":traffic"))
+            }
         }
     }
 }

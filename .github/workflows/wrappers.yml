@@ -97,7 +97,9 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - working-directory: kmp
-        run: ./gradlew --no-daemon -Pgeoiphub.nativeFake=true :traffic-kmp:testDebugUnitTest :traffic-kmp:iosSimulatorArm64Test
+        run: |
+          if [ -f ../android/settings.gradle.kts ]; then extra=""; else extra="-Pgeoiphub.nativeFake=true"; fi
+          ./gradlew --no-daemon $extra :traffic-kmp:testDebugUnitTest :traffic-kmp:iosSimulatorArm64Test
 
   unity:
     name: Unity core (dotnet tests)
@@ -142,3 +144,5 @@ jobs:
           java-version: "17"
       - working-directory: kmp
         run: ./gradlew --no-daemon :traffic-kmp:testDebugUnitTest :traffic-kmp:compileKotlinIosSimulatorArm64
+      - working-directory: react-native
+        run: npm ci && node scripts/vendor-ios.mjs

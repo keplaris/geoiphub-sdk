@@ -142,7 +142,7 @@ build that includes this library with `includeBuild("..")`.
 ```
 
 The Android actual compiles against `com.geoiphub:traffic-android:0.9.0`. When `../android` is a Gradle build,
-it is used through a composite build. Until the Android SDK is published, `-Pgeoiphub.nativeFake=true` swaps
+it is used through a composite build (`-Pgeoiphub.androidBuild=<path>` points at another checkout). Until the Android SDK is published, `-Pgeoiphub.nativeFake=true` swaps
 in `native-fake/`, a stand-in with the same public Kotlin API, so the Android code and tests compile.
 `-Pgeoiphub.compileSdk=<level>` overrides `compileSdk` (default 36).
 
