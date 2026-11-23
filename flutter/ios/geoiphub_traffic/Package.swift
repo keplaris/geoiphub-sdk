@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "geoiphub_traffic",
-    platforms: [.iOS("14.0")],
+    platforms: [.iOS("15.0")],
     products: [
         .library(name: "geoiphub-traffic", targets: ["geoiphub_traffic"])
     ],

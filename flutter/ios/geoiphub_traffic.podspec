@@ -7,7 +7,7 @@ Pod::Spec.new do |s|
   s.license          = { :type => 'Apache-2.0', :file => '../LICENSE' }
   s.author           = { 'GeoIPHub' => 'sdk@geoiphub.com' }
   s.source           = { :path => '.' }
-  s.platform         = :ios, '14.0'
+  s.platform         = :ios, '15.0'
   s.swift_version    = '5.9'
   s.dependency 'Flutter'
   s.frameworks       = 'CoreLocation', 'UIKit'

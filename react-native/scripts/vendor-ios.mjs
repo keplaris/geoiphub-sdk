@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,14 +14,12 @@ if (!existsSync(source)) {
   process.exit(1);
 }
 
-const versionFile = join(source, 'Version.swift');
 const pinned = pkg.geoiphub.nativeIos;
-if (existsSync(versionFile)) {
-  const match = /sdk\s*=\s*"([^"]+)"/.exec(readFileSync(versionFile, 'utf8'));
-  if (!match || match[1] !== pinned) {
-    console.error(`vendor-ios: native iOS SDK is ${match ? match[1] : 'unknown'}, wrapper pins ${pinned}`);
-    process.exit(1);
-  }
+const versionFile = readdirSync(source, { recursive: true }).map(String).find((f) => f.endsWith('Version.swift'));
+const match = versionFile ? /sdk\s*=\s*"([^"]+)"/.exec(readFileSync(join(source, versionFile), 'utf8')) : null;
+if (!match || match[1] !== pinned) {
+  console.error(`vendor-ios: native iOS SDK is ${match ? match[1] : 'unknown'}, wrapper pins ${pinned}`);
+  process.exit(1);
 }
 
 rmSync(target, { recursive: true, force: true });

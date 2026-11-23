@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.homepage     = package["homepage"]
   s.license      = { :type => "Apache-2.0" }
   s.authors      = "GeoIPHub"
-  s.platforms    = { :ios => "14.0" }
+  s.platforms    = { :ios => "15.0" }
   s.source       = { :git => "https://github.com/keplaris/geoiphub-sdk.git", :tag => s.version.to_s }
   s.swift_version = "5.9"
 

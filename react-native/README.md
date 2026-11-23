@@ -9,7 +9,7 @@ makes sure no promise ever rejects.
 
 - React Native 0.74 or later, New Architecture (TurboModule) and the old architecture.
 - Expo SDK 51 or later with a development build (`expo prebuild`). Expo Go has no native code.
-- Android minSdk 23, compileSdk 36. iOS 14.
+- Android minSdk 23, compileSdk 36. iOS 15.
 
 ## Install
 
