@@ -3,37 +3,108 @@ name: android
 on:
   push:
     branches: [main]
-    paths: ["android/**", "protocol/**", ".github/workflows/android.yml"]
+    tags: ["*"]
+    paths: ["android/**", "protocol/**", "tools/**", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", "protocol/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "protocol/**", "tools/**", ".github/workflows/android.yml"]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Unit tests, lint, size, contract tests
+    name: Unit tests, contract tests, lint, AAR size
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        if: hashFiles('android/gradlew') != ''
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: gradle/actions/setup-gradle@v4
-        if: hashFiles('android/gradlew') != ''
-      - working-directory: android
-        if: hashFiles('android/gradlew') != ''
-        run: ./gradlew --no-daemon test lint assembleRelease
+      - name: Unit tests
+        run: ./gradlew --no-daemon :traffic:testDebugUnitTest
+      - name: Produced messages match the protocol schemas
+        run: node tools/validate-produced.mjs traffic/build/contract
+      - name: Lint
+        run: ./gradlew --no-daemon :traffic:lintRelease
+      - name: Assemble AAR and sample
+        run: ./gradlew --no-daemon :traffic:assembleRelease :sample:assembleRelease
+      - name: AAR size budget (150 KB)
+        run: ./gradlew --no-daemon :traffic:sizeReport
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traffic-android-aar
+          path: android/traffic/build/outputs/aar/*.aar
+
   emulator:
     name: Instrumented tests (API ${{ matrix.api }})
     needs: build
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        api: [23, 30, 35]
+        api: [26, 30, 34]
     steps:
       - uses: actions/checkout@v4
-      - run: echo "placeholder until W7 lands the emulator runner step"
-        if: hashFiles('android/gradlew') != ''
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.api >= 30 && 'google_apis' || 'default' }}
+          disable-animations: true
+          working-directory: android
+          script: ./gradlew --no-daemon :traffic:connectedDebugAndroidTest
+
+  publish:
+    name: Publish to Maven Central
+    needs: [build, emulator]
+    if: startsWith(github.ref, 'refs/tags/') && vars.MAVEN_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: maven-central
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, sign and stage com.geoiphub:traffic-android
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: ./gradlew --no-daemon :traffic:publishReleasePublicationToStagingRepository
+      - name: Upload bundle to the Central Portal
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+        run: |
+          cd build/staging-repo
+          find . -type f \( -name '*.aar' -o -name '*.pom' -o -name '*.jar' -o -name '*.module' \) | while read f; do
+            md5sum "$f" | cut -d' ' -f1 > "$f.md5"
+            sha1sum "$f" | cut -d' ' -f1 > "$f.sha1"
+          done
+          zip -qr ../bundle.zip com
+          TOKEN=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)
+          curl -sSf -X POST -H "Authorization: Bearer $TOKEN" \
+            -F "bundle=@../bundle.zip" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED"
