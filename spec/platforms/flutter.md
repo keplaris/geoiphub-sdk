@@ -34,7 +34,7 @@ final class ErrorEvent extends GeoIPHubEvent { final SdkError error; }
 ```
 
 `GeoIPHubOptions`, `Decision`, `CheckResult`, `SdkError` are immutable classes with the fields of
-`../SDK-API.md` (camelCase, enums `Collection`, `Action`, `Verdict`, `Mode`, `ScamRisk`, `ErrorCode`,
+`../SDK-API.md` (camelCase, enums `Collection`, `GeoIPHubAction` (named so it does not clash with Flutter's `Action` widget), `MotionOnCheck`, `Verdict`, `Mode`, `ScamRisk`, `ErrorCode`,
 `GeoIPHubModule`). Futures always complete with a value, never an error. `accountHash` is pure Dart
 (`package:crypto` is allowed). A `GeoIPHubHttpClient` (wraps `package:http` `BaseClient`) adds inline headers.
 On web and desktop every call is a no-op with `unsupported_platform`.
@@ -52,7 +52,7 @@ void main() {
 Future<void> signUp() async {
   final nonce = await api.signupNonce();
   final r = await GeoIPHub.check('signup', nonce: nonce);
-  if (r.action == Action.block) return showBlocked();
+  if (r.action == GeoIPHubAction.block) return showBlocked();
   await api.signUp(verdictToken: r.token);
 }
 ```

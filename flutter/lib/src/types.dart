@@ -4,7 +4,7 @@ import 'codec.dart';
 
 enum Collection { full, strict }
 
-enum Action { allow, block }
+enum GeoIPHubAction { allow, block }
 
 enum DecisionState { pending, allow, block }
 
@@ -15,6 +15,8 @@ enum Mode { monitor, enforce }
 enum ScamRisk { none, elevated, high }
 
 enum LogLevel { none, error, warn, info, debug }
+
+enum MotionOnCheck { sensitive, always, never }
 
 enum GeoIPHubModule {
   scam,
@@ -160,6 +162,7 @@ class GeoIPHubOptions {
     this.modules = const Modules(),
     this.inline,
     this.checkTimeout = const Duration(milliseconds: 2500),
+    this.motionOnCheck = MotionOnCheck.sensitive,
     this.logLevel = LogLevel.warn,
     this.playCloudProjectNumber,
     this.endpoint,
@@ -174,6 +177,7 @@ class GeoIPHubOptions {
   final Modules modules;
   final InlineOptions? inline;
   final Duration checkTimeout;
+  final MotionOnCheck motionOnCheck;
   final LogLevel logLevel;
   final int? playCloudProjectNumber;
   final String? endpoint;
@@ -188,6 +192,7 @@ class GeoIPHubOptions {
         'modules': modules.toMap(),
         'inline': inline?.toMap(),
         'checkTimeoutMs': checkTimeout.inMilliseconds,
+        'motionOnCheck': motionOnCheck.name,
         'logLevel': logLevel.name,
         'playCloudProjectNumber': playCloudProjectNumber,
         'endpoint': endpoint,
@@ -234,7 +239,7 @@ class Decision {
   factory Decision.fromMap(Map<String, Object?> map) => Decision(
         state: byName(DecisionState.values, map['state']) ?? DecisionState.allow,
         enforced: asBool(map['enforced']),
-        decided: byName(Action.values, map['decided']),
+        decided: byName(GeoIPHubAction.values, map['decided']),
         mode: byName(Mode.values, map['mode']) ?? Mode.monitor,
         verdict: byName(Verdict.values, map['verdict']),
         failOpen: asBool(map['failOpen']),
@@ -251,7 +256,7 @@ class Decision {
 
   final DecisionState state;
   final bool enforced;
-  final Action? decided;
+  final GeoIPHubAction? decided;
   final Mode mode;
   final Verdict? verdict;
   final bool failOpen;
@@ -290,8 +295,8 @@ class CheckResult {
     final reasons = map['reasons'];
     final expiresAtMs = asInt(map['tokenExpiresAtMs']);
     return CheckResult(
-      action: byName(Action.values, map['action']) ?? Action.allow,
-      decided: byName(Action.values, map['decided']),
+      action: byName(GeoIPHubAction.values, map['action']) ?? GeoIPHubAction.allow,
+      decided: byName(GeoIPHubAction.values, map['decided']),
       verdict: byName(Verdict.values, map['verdict']),
       mode: byName(Mode.values, map['mode']) ?? Mode.monitor,
       score: asInt(map['score']),
@@ -311,7 +316,7 @@ class CheckResult {
   }
 
   factory CheckResult.failedOpen(SdkError error) => CheckResult(
-        action: Action.allow,
+        action: GeoIPHubAction.allow,
         mode: Mode.monitor,
         scamRisk: ScamRisk.none,
         agent: 'none',
@@ -320,8 +325,8 @@ class CheckResult {
         error: error,
       );
 
-  final Action action;
-  final Action? decided;
+  final GeoIPHubAction action;
+  final GeoIPHubAction? decided;
   final Verdict? verdict;
   final Mode mode;
   final int? score;

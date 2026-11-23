@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart' hide Action;
+import 'package:flutter/material.dart';
 import 'package:geoiphub_traffic/geoiphub_traffic.dart';
 
 const String appKey = 'ak_test_xxxxxxxxxxxxxxxxxxxxxxxx';
@@ -72,7 +72,7 @@ class _ExampleHomeState extends State<ExampleHome> {
 
   Future<void> _check(String action) async {
     final r = await GeoIPHub.check(action, nonce: 'example-nonce');
-    if (r.action == Action.block) {
+    if (r.action == GeoIPHubAction.block) {
       _add('$action blocked');
       return;
     }

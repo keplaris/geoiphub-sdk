@@ -48,7 +48,7 @@ No entitlement and no `Info.plist` key are needed.
 Call `start` once, as early as possible:
 
 ```dart
-import 'package:flutter/widgets.dart' hide Action;
+import 'package:flutter/widgets.dart';
 import 'package:geoiphub_traffic/geoiphub_traffic.dart';
 
 void main() {
@@ -61,8 +61,8 @@ void main() {
 }
 ```
 
-The plugin's `Action` enum has the same name as a Flutter widgets class. Hide one of them
-(`import 'package:flutter/material.dart' hide Action;`) or import the plugin with a prefix.
+The action enum is called `GeoIPHubAction`, so it does not clash with Flutter's `Action` widget class and
+no `hide` or import prefix is needed.
 
 ## Check a moment
 
@@ -70,7 +70,7 @@ The plugin's `Action` enum has the same name as a Flutter widgets class. Hide on
 Future<void> signUp() async {
   final nonce = await api.signupNonce();
   final r = await GeoIPHub.check('signup', nonce: nonce);
-  if (r.action == Action.block) return showBlocked();
+  if (r.action == GeoIPHubAction.block) return showBlocked();
   await api.signUp(verdictToken: r.token);
 }
 ```
