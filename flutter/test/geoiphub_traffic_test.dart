@@ -157,7 +157,7 @@ void main() {
     });
 
     test('completes when the native call fails', () async {
-      answer((_) => throw const PlatformException(code: 'internal', message: 'boom'));
+      answer((_) => throw PlatformException(code: 'internal', message: 'boom'));
       await expectLater(GeoIPHub.start('ak_bad'), completes);
       await expectLater(GeoIPHub.stop(), completes);
     });
@@ -224,7 +224,7 @@ void main() {
     });
 
     test('fails open on a platform exception', () async {
-      answer((_) => throw const PlatformException(code: 'internal', message: 'boom'));
+      answer((_) => throw PlatformException(code: 'internal', message: 'boom'));
       final r = await GeoIPHub.check('login');
       expect(r.action, GeoIPHubAction.allow);
       expect(r.failOpen, true);
@@ -236,7 +236,7 @@ void main() {
     });
 
     test('keeps a known error code from a platform exception', () async {
-      answer((_) => throw const PlatformException(code: 'invalid_argument'));
+      answer((_) => throw PlatformException(code: 'invalid_argument'));
       final r = await GeoIPHub.check('Bad Name');
       expect(r.error!.code, ErrorCode.invalidArgument);
     });
@@ -423,7 +423,7 @@ void main() {
     });
 
     test('returns an empty map on failure', () async {
-      answer((_) => throw const PlatformException(code: 'internal'));
+      answer((_) => throw PlatformException(code: 'internal'));
       expect(await GeoIPHub.headers(Uri.parse('https://api.example.com/'), 'GET'), isEmpty);
     });
 
@@ -522,7 +522,7 @@ void main() {
     test('bridge failures are reported as error events', () async {
       answer((MethodCall call) {
         if (call.method == 'identify') {
-          throw const PlatformException(code: 'internal', message: 'bridge down');
+          throw PlatformException(code: 'internal', message: 'bridge down');
         }
         return pendingDecision;
       });

@@ -73,7 +73,7 @@ internal object Json {
                 '\t' -> sb.append("\\t")
                 '\b' -> sb.append("\\b")
                 '\u000C' -> sb.append("\\f")
-                else -> if (c < ' ' || c == ' ' || c == ' ') {
+                else -> if (c < ' ' || c == '\u2028' || c == '\u2029') {
                     sb.append("\\u")
                     val h = Integer.toHexString(c.code)
                     for (i in h.length until 4) sb.append('0')

@@ -119,7 +119,7 @@ namespace GeoIPHub.Traffic
                     case '\b': sb.Append("\\b"); break;
                     case '\f': sb.Append("\\f"); break;
                     default:
-                        if (c < 0x20 || c == ' ' || c == ' ')
+                        if (c < 0x20 || c == '\u2028' || c == '\u2029')
                             sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
                         else
                             sb.Append(c);
