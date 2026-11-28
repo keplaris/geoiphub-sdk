@@ -1,6 +1,7 @@
 name: wrappers
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["react-native/**", "flutter/**", "capacitor/**", "kmp/**", "unity/**", "ios/Sources/**", ".github/workflows/wrappers.yml"]

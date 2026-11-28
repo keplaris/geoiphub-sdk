@@ -1,6 +1,7 @@
 name: verifiers
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["docs/backend/**", "protocol/token/**", ".github/workflows/verifiers.yml"]

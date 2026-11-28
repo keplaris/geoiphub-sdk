@@ -1,6 +1,7 @@
 name: ios
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["ios/**", "Package.swift", "protocol/**", "tools/**", ".github/workflows/ios.yml"]
