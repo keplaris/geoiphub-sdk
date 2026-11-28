@@ -63,6 +63,7 @@ jobs:
           TEST_RUNNER_GH_MOCK_EDGE_HTTP_ONLY: ws://127.0.0.1:8788
         run: |
           DEST=$(xcrun simctl list devices available | grep -m1 -E "${{ matrix.device }} " | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+          xcrun simctl bootstatus "$DEST" -b
           xcodebuild test -scheme GeoIPHubTraffic -destination "id=$DEST" -derivedDataPath .build/dd -quiet
       - name: Client messages match the schemas; derived values and inline proof match the reference
         run: node ios/Tests/contract/validate-ios-output.mjs
