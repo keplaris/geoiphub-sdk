@@ -35,12 +35,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: ruby -c react-native/GeoIPHubTrafficReactNative.podspec && ruby -c flutter/ios/geoiphub_traffic.podspec && ruby -c capacitor/GeoiphubTrafficCapacitor.podspec
       - name: React Native pod sources compile as one vendored module
-        if: hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
         run: |
           xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios15.0-simulator -swift-version 5 \
             -module-name GeoIPHubTrafficReactNative $(find ios/Sources/GeoIPHubTraffic -name '*.swift') react-native/ios/RNGeoIPHubImpl.swift
       - name: Unity shim and KMP header against the SDK module
-        if: hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
         run: |
           out=$RUNNER_TEMP/ghmod && mkdir -p $out
           xcrun --sdk iphonesimulator swiftc -emit-module -module-name GeoIPHubTraffic -target arm64-apple-ios15.0-simulator -swift-version 5 \
@@ -133,7 +131,6 @@ jobs:
 
   native-wiring:
     name: Wrappers against the native SDKs
-    if: hashFiles('android/gradlew') != '' && hashFiles('ios/Sources/GeoIPHubTraffic/API/GHTraffic.swift') != ''
     needs: [react-native, capacitor, flutter, kmp, unity]
     runs-on: macos-latest
     steps:
