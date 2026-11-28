@@ -47,6 +47,7 @@ android {
             all {
                 it.systemProperty("geoiphub.protocolDir", protocolDir.absolutePath)
                 it.systemProperty("geoiphub.contractOut", contractOut.absolutePath)
+                it.outputs.dir(contractOut)
             }
         }
     }

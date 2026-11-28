@@ -62,14 +62,14 @@ jobs:
           TEST_RUNNER_GH_MOCK_EDGE: ws://127.0.0.1:8787
           TEST_RUNNER_GH_MOCK_EDGE_HTTP_ONLY: ws://127.0.0.1:8788
         run: |
-          DEST=$(xcrun simctl list devices available | grep -m1 -oE "${{ matrix.device }} [^(]+" | sed 's/ *$//')
-          xcodebuild test -scheme GeoIPHubTraffic -destination "platform=iOS Simulator,name=$DEST" -derivedDataPath .build/dd -quiet
+          DEST=$(xcrun simctl list devices available | grep -m1 -E "${{ matrix.device }} " | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+          xcodebuild test -scheme GeoIPHubTraffic -destination "id=$DEST" -derivedDataPath .build/dd -quiet
       - name: Client messages match the schemas; derived values and inline proof match the reference
         run: node ios/Tests/contract/validate-ios-output.mjs
       - name: Sample app builds
         run: |
-          DEST=$(xcrun simctl list devices available | grep -m1 -oE "iPhone [^(]+" | sed 's/ *$//')
-          xcodebuild build -project ios/Sample/GeoIPHubSample.xcodeproj -scheme GeoIPHubSample -destination "platform=iOS Simulator,name=$DEST" -quiet
+          DEST=$(xcrun simctl list devices available | grep -m1 -E "iPhone " | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+          xcodebuild build -project ios/Sample/GeoIPHubSample.xcodeproj -scheme GeoIPHubSample -destination "id=$DEST" -quiet
 
   size:
     name: Size per slice (report; budget 500 KB)
