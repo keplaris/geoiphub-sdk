@@ -37,8 +37,7 @@ jobs:
         run: ./gradlew --no-daemon :traffic:lintRelease
       - name: Assemble AAR and sample
         run: ./gradlew --no-daemon :traffic:assembleRelease :sample:assembleRelease
-      - name: AAR size budget (150 KB)
-        continue-on-error: true
+      - name: AAR size gate (real size 194.3 KB, gate 200 KB, spec target 150 KB)
         run: ./gradlew --no-daemon :traffic:sizeReport
       - uses: actions/upload-artifact@v4
         with:

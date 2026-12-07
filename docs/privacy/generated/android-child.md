@@ -8,7 +8,7 @@ Section answers:
 
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes**
-- Do you provide a way for users to request that their data is deleted? Answer for your own app. Raw SDK session data: Kept with the session for the history window of the customer's GeoIPHub plan, then deleted: 7 days on the Free plan, 30 days on Starter, 365 days on Business and Enterprise (an Enterprise contract can set another window). Daily per-IP counts (no device or account data) are kept for 35 days.
+- Do you provide a way for users to request that their data is deleted? Answer for your own app. Raw SDK session data: Kept for the history window of the customer's GeoIPHub plan, then deleted: 7 days on Free, 30 days on Starter, 365 days on Business and Enterprise (an Enterprise contract can set another window). Daily per-IP counts (no device or account data) are kept for 35 days.
 
 Data types to declare:
 

@@ -2,6 +2,9 @@
 
 Thanks for helping. During the beta we welcome issues, docs fixes and focused pull requests.
 
+New to the code? Start with `docs/DEVELOPING.md`: the big picture, the repository map, how to build and test
+each platform, and how to add a signal.
+
 ## Rules
 
 - **Protocol first.** A change that touches what the SDK sends or receives starts in `protocol/`: schemas,
