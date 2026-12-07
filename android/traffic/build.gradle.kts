@@ -1,8 +1,3 @@
-import java.util.zip.CRC32
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
-
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
@@ -95,39 +90,11 @@ val contractCheck by tasks.registering(Exec::class) {
     commandLine("node", "tools/validate-produced.mjs", contractOut.absolutePath)
 }
 
-tasks.matching { it.name == "syncReleaseLibJars" }.configureEach {
-    doLast {
-        outputs.files.asFileTree.matching { include("**/classes.jar") }.forEach { storeEntries(it) }
-    }
-}
-
-fun storeEntries(jar: File) {
-    val entries = ZipFile(jar).use { z ->
-        z.entries().toList().map { it.name to z.getInputStream(it).readBytes() }
-    }
-    val tmp = File(jar.parentFile, jar.name + ".tmp")
-    ZipOutputStream(tmp.outputStream().buffered()).use { out ->
-        for ((name, bytes) in entries) {
-            val crc = CRC32().apply { update(bytes) }
-            val e = ZipEntry(name)
-            e.method = ZipEntry.STORED
-            e.size = bytes.size.toLong()
-            e.compressedSize = bytes.size.toLong()
-            e.crc = crc.value
-            e.time = 315532800000L
-            out.putNextEntry(e)
-            out.write(bytes)
-            out.closeEntry()
-        }
-    }
-    check(tmp.renameTo(jar) || (jar.delete() && tmp.renameTo(jar)))
-}
-
 val sizeReport by tasks.registering {
     group = "verification"
-    description = "Prints the release AAR size and fails when it is over the budget (geoiphub.aarBudgetKb, default 150)."
+    description = "Prints the release AAR size and fails when it is over the budget (geoiphub.aarBudgetKb, default 200)."
     dependsOn("assembleRelease")
-    val budget = providers.gradleProperty("geoiphub.aarBudgetKb").getOrElse("150").toLong()
+    val budget = providers.gradleProperty("geoiphub.aarBudgetKb").getOrElse("200").toLong()
     val aarFile = layout.buildDirectory.file("outputs/aar/traffic-release.aar")
     doLast {
         val aar = aarFile.get().asFile

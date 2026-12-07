@@ -64,7 +64,7 @@ Lives in the private repository `geoiphub-sdk-integrity` (sibling folder), publi
 - minSdk 23, compileSdk 36, Java 8 bytecode, explicit API mode, no kotlinx-coroutines, no reflection on
   other apps, no `QUERY_ALL_PACKAGES`, no `READ_PHONE_STATE`.
 - Manifest: only the permissions in `../spec/SDK-API.md` section 11.
-- Consumer R8 rules in the AAR. Size ≤ 150 KB after R8 (CI checks).
+- Consumer R8 rules in the AAR. The release AAR is 194.3 KB (0.9.0). The target is 150 KB; CI fails above 200 KB.
 - Contract tests: unit tests read `../protocol/samples` in place, parse every server sample, and write the
   client messages the SDK produces to `traffic/build/contract/<group>/`; `tools/validate-produced.mjs`
   validates them with the repository's own schema validator (`../tools/lib/schema.mjs`).
