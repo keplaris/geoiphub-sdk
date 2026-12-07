@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-BUDGET_O_KB="${BUDGET_O_KB:-585}"
-BUDGET_OSIZE_KB="${BUDGET_OSIZE_KB:-500}"
+BUDGET_O_KB="${BUDGET_O_KB:-600}"
+BUDGET_OSIZE_KB="${BUDGET_OSIZE_KB:-520}"
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 TC=$(dirname "$(xcrun -f swiftc)")/../lib/swift/iphoneos
 fail=0

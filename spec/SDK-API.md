@@ -320,7 +320,7 @@ sections (every segment except `__LINKEDIT`) of the arm64 code linked on its own
 |---|---|
 | Android open AAR after R8 | ≤ 150 KB (OkHttp not counted). 0.9.0 is 194.3 KB; CI gate 200 KB until the gap is closed |
 | Android integrity AAR | ≤ 150 KB |
-| iOS per architecture slice | ≤ 500 KB. 0.9.0 arm64: 566.5 KB at -O (Swift Package Manager default), 491.9 KB at -Osize (CocoaPods wrappers); CI gates 585 KB and 500 KB |
+| iOS per architecture slice | ≤ 500 KB. 0.9.0 arm64 at -O (Swift Package Manager default): 580.5 KB with the CI runner's Xcode, 566.5 KB with Xcode 27.2. At -Osize (CocoaPods wrappers): 505.5 KB and 491.9 KB. CI gates 600 KB at -O and 520 KB at -Osize |
 | `start()` main-thread time | ≤ 5 ms |
 | Collector CPU per session | ≤ 50 ms, off the main thread |
 | Data sent per session | < 30 KB |

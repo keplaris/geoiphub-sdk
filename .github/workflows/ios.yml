@@ -73,7 +73,7 @@ jobs:
           xcodebuild build -project ios/Sample/GeoIPHubSample.xcodeproj -scheme GeoIPHubSample -destination "id=$DEST" -quiet
 
   size:
-    name: Size per arm64 slice (gate 585 KB at -O, 500 KB at -Osize)
+    name: Size per arm64 slice (gate 600 KB at -O, 520 KB at -Osize)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

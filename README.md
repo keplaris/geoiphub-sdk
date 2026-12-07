@@ -33,9 +33,9 @@ visits, with plain-language reasons.
 
 Minimum OS: Android API 23 (Android 6.0), iOS 15.
 
-Size (0.9.0): the Android release AAR is 194.3 KB (target 150 KB). The iOS arm64 code is 566.5 KB with Swift
-Package Manager's default optimisation and 491.9 KB in the React Native, Flutter and Capacitor pods (target
-500 KB). Details: `CHANGELOG.md`.
+Size (0.9.0): the Android release AAR is 194.3 KB (target 150 KB). The iOS arm64 code is 566.5 to 580.5 KB with
+Swift Package Manager's default optimisation and 491.9 to 505.5 KB in the React Native, Flutter and Capacitor
+pods, depending on the Xcode version (target 500 KB). Details: `CHANGELOG.md`.
 
 Packages are published when the beta launches.
 

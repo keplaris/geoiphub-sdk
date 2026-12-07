@@ -28,7 +28,8 @@ beta uses plain `0.9.x` versions (no pre-release suffix) so every package manage
 
 ### Known gaps
 
-- Size. The Android release AAR is 194.3 KB, over the 150 KB target. The iOS arm64 slice is 566.5 KB with the
-  Swift Package Manager default (-O) and 491.9 KB with -Osize, which the React Native, Flutter and Capacitor pods
-  now use for Release builds; the target is 500 KB. CI gates are set just above the real sizes (Android
-  200 KB, iOS 585 KB at -O and 500 KB at -Osize) so the numbers cannot grow unnoticed.
+- Size. The Android release AAR is 194.3 KB, over the 150 KB target. The iOS arm64 slice is 580.5 KB with the
+  Swift Package Manager default (-O) and 505.5 KB with -Osize, which the React Native, Flutter and Capacitor pods
+  now use for Release builds (measured on the GitHub macOS 26 runner; Xcode 27.2 gives 566.5 KB and 491.9 KB).
+  The target is 500 KB. CI gates are set just above the real sizes (Android 200 KB, iOS 600 KB at -O and
+  520 KB at -Osize) so the numbers cannot grow unnoticed.
