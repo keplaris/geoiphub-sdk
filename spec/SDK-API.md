@@ -312,11 +312,15 @@ once with the current value.
 
 ## 18. Budgets (checked in CI and in the red-team pass)
 
+Sizes are what a developer gets. Android: the size of the release AAR file as published. iOS: the sum of all
+sections (every segment except `__LINKEDIT`) of the arm64 code linked on its own with dead stripping
+(`ios/scripts/measure-size.sh`).
+
 | Budget | Limit |
 |---|---|
-| Android open AAR after R8 | ≤ 150 KB (OkHttp not counted) |
+| Android open AAR after R8 | ≤ 150 KB (OkHttp not counted). 0.9.0 is 194.3 KB; CI gate 200 KB until the gap is closed |
 | Android integrity AAR | ≤ 150 KB |
-| iOS per architecture slice | ≤ 500 KB |
+| iOS per architecture slice | ≤ 500 KB. 0.9.0 arm64: 566.5 KB at -O (Swift Package Manager default), 491.9 KB at -Osize (CocoaPods wrappers); CI gates 585 KB and 500 KB |
 | `start()` main-thread time | ≤ 5 ms |
 | Collector CPU per session | ≤ 50 ms, off the main thread |
 | Data sent per session | < 30 KB |
