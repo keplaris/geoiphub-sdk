@@ -30,8 +30,10 @@ check, Android), `--loc` (host location), `--account` (`identify()`), `--inline`
 
 - Every purpose is fraud prevention and security. Data is not shared, not sold, not used for advertising or
   tracking. GeoIPHub processes it for you; you are the controller.
-- Retention: session data is kept for the history window of your GeoIPHub plan (7 days on Free, 30 days on
-  Starter, 365 days on Business and Enterprise), then deleted. Details per field: the data map.
+- Retention: session data is kept for the history window of your GeoIPHub plan, then deleted: 7 days on Free,
+  30 days on Starter, 365 days on Business and Enterprise (an Enterprise contract can set another window).
+  Daily per-IP counts (no device or account data) are kept for 35 days. The keyed install link record is kept while the install is
+  active and deleted 12 months after it was last seen. Details per field: the data map.
 - Apple: "App Functionality" covers fraud prevention and security. No tracking, so no ATT prompt.
 - Google: SDK data counts as your app's data. "Fraud prevention, security, and compliance" is the purpose.
 - The data-type mapping for device environment facts (Diagnostics) and the Apple wording must be checked

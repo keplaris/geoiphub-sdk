@@ -2,7 +2,7 @@
 
 # Data map
 
-Version 1.0, updated 2026-11-23. Machine-readable source: `data-map.json`. Purpose of every row: Fraud prevention and security.
+Version 1.0, updated 2026-12-07. Machine-readable source: `data-map.json`. Purpose of every row: Fraud prevention and security.
 
 ## Rules
 
@@ -16,8 +16,8 @@ Version 1.0, updated 2026-11-23. Machine-readable source: `data-map.json`. Purpo
 
 ## Retention
 
-- `session-history`: Kept with the session for the history window of the customer's GeoIPHub plan, then deleted: 7 days on the Free plan, 30 days on Starter, 365 days on Business and Enterprise (an Enterprise contract can set another window). Daily per-IP counts (no device or account data) are kept for 35 days.
-- `device-12m`: Kept with the session for the plan's history window (as session-history). A keyed link record for this install is kept while the install is active and deleted 12 months after it was last seen (proposed; confirm before 1.0).
+- `session-history`: Kept for the history window of the customer's GeoIPHub plan, then deleted: 7 days on Free, 30 days on Starter, 365 days on Business and Enterprise (an Enterprise contract can set another window). Daily per-IP counts (no device or account data) are kept for 35 days.
+- `device-12m`: Kept with the session for the plan's history window (as session-history). The keyed install link record is kept while the install is active and deleted 12 months after it was last seen.
 
 ## Fields
 
