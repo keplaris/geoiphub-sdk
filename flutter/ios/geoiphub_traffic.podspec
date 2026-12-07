@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.frameworks       = 'CoreLocation', 'UIKit'
   s.source_files     = 'geoiphub_traffic/Sources/geoiphub_traffic/**/*.swift', 'GeoIPHubTrafficVendor/**/*.swift'
   s.resource_bundles = { 'GeoIPHubTraffic_Privacy' => ['GeoIPHubTrafficVendor/PrivacyInfo.xcprivacy'] }
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'SWIFT_OPTIMIZATION_LEVEL[config=Release]' => '-Osize' }
   if File.exist?(File.join(__dir__, 'GeoIPHubIntegrity.xcframework'))
     s.vendored_frameworks = 'GeoIPHubIntegrity.xcframework'
   end
